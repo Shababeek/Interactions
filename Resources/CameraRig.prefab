@@ -531,7 +531,7 @@ Camera:
   m_Depth: -2.19
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 4294442999
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
@@ -761,6 +761,10 @@ PrefabInstance:
     - target: {fileID: 1157006403465473786, guid: a9dafdde5b6f72242b7911bdd54fe0ec, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5520823136677554128, guid: a9dafdde5b6f72242b7911bdd54fe0ec, type: 3}
+      propertyPath: m_CullingMask.m_Bits
+      value: 3220701173
       objectReference: {fileID: 0}
     - target: {fileID: 7767173023691579978, guid: a9dafdde5b6f72242b7911bdd54fe0ec, type: 3}
       propertyPath: m_Name
