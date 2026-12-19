@@ -189,6 +189,38 @@ A **Fastener** (nut, bolt, screw) turns about its own axis and travels along it 
 
 ---
 
+## Body Holsters
+
+A **Body Anchor** keeps an object at a spot on the player's body, so a Socket placed under it works as a holster: a pistol on the hip, a tool on the chest, a quiver over the shoulder.
+
+<img src="../Images/Socket_System/body-anchor.png" width="400" alt="Body Anchor component">
+
+*Body Anchor set to the right hip.*
+
+### Setup
+
+1. In the Hierarchy choose **Shababeek > Create > Body Holster**. This adds a Body Anchor with a Socket and a trigger collider under it, parented to the Camera Rig.
+2. Pick the **Location**: Left Hip, Right Hip, Chest, Left Shoulder, Right Shoulder, Back, or Custom.
+3. Set the Socket's accepted categories as for any other socket.
+
+Any Socketable released near the holster snaps into it and can be grabbed back out.
+
+### How it follows the player
+
+- **Position** follows the head. Height is a fraction of the head's height above the floor, so the hip stays at the hip for a short or a seated player.
+- **Facing** follows the head only after it has turned more than **Turn Threshold**. Looking around does not swing the holsters away from the hands.
+
+| Field | What it does |
+|-------|--------------|
+| **Head** | The tracked head. Found from the Camera Rig if empty |
+| **Floor** | The object whose height counts as the floor. Uses the Camera Rig if empty |
+| **Location** | Where on the body the anchor sits |
+| **Custom Offset** | For Custom: metres to the right, height as a fraction of head height, metres forward |
+| **Turn Threshold** | How far the head can turn before the body follows |
+| **Turn Speed** | How fast the body catches up |
+
+---
+
 ## Related Documentation
 
 - [Socket System](SocketSystem.md) — Socket and Socketable basics

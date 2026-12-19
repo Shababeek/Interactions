@@ -1,7 +1,7 @@
 using System;
 using Shababeek.ReactiveVars;
 using Shababeek.Interactions.Core;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.XR;
@@ -294,8 +294,6 @@ namespace Shababeek.Interactions
             DisposeBSubscription();
             if (currentInteractable == null) return;
             currentInteractable.OnStateChanged(InteractionState.None, this);
-            StartHover();
-            EndHover();
             currentInteractable = null;
         }
 
@@ -360,8 +358,6 @@ namespace Shababeek.Interactions
 
                     if (currentInteractable.CurrentState == InteractionState.Hovering)
                     {
-                        if (currentInteractable.SelectionButton == XRButton.Any)
-                            DetectSelectionButton();
                         Select();
                     }
                     else if (!_isSecondaryHold && !isInteracting &&
@@ -375,15 +371,6 @@ namespace Shababeek.Interactions
                     }
                     break;
             }
-        }
-
-        private void DetectSelectionButton()
-        {
-            var xrNode = _hand.HandIdentifier == HandIdentifier.Left ? XRNode.LeftHand : XRNode.RightHand;
-            var device = InputDevices.GetDeviceAtXRNode(xrNode);
-            if (!device.isValid) return;
-            device.TryGetFeatureValue(CommonUsages.gripButton, out bool gripPressed);
-            _actualSelectionButton = gripPressed ? XRButton.Grip : XRButton.Trigger;
         }
 
         private void HandleActivation(VRButtonState state)
@@ -488,17 +475,31 @@ namespace Shababeek.Interactions
             return (button, mappingType) switch
             {
                 (XRButton.Grip, ButtonMappingType.Selection) => _hand.OnGripButtonStateChange,
-                (XRButton.Trigger, ButtonMappingType.Selection) => _hand.OnTriggerTriggerButtonStateChange,
-                (XRButton.Any, ButtonMappingType.Selection) => _hand.OnAnyButtonStateChange,
+                (XRButton.Trigger, ButtonMappingType.Selection) => _hand.OnTriggerButtonStateChange,
+                (XRButton.Any, ButtonMappingType.Selection) => AnySelectionObservable(),
                 (XRButton.Trigger, ButtonMappingType.Activation) => _hand.OnGripButtonStateChange,
-                (XRButton.Grip, ButtonMappingType.Activation) => _hand.OnTriggerTriggerButtonStateChange,
+                (XRButton.Grip, ButtonMappingType.Activation) => _hand.OnTriggerButtonStateChange,
                 (XRButton.Any, ButtonMappingType.Activation) => _actualSelectionButton == XRButton.Grip
-                    ? _hand.OnTriggerTriggerButtonStateChange
+                    ? _hand.OnTriggerButtonStateChange
                     : _hand.OnGripButtonStateChange,
                 _ => null
             };
         }
 
+
+        private IObservable<VRButtonState> AnySelectionObservable()
+        {
+            var grip = _hand.OnGripButtonStateChange?.Do(state => RememberSelectionButton(XRButton.Grip, state));
+            var trigger = _hand.OnTriggerButtonStateChange?.Do(state => RememberSelectionButton(XRButton.Trigger, state));
+            if (grip == null) return trigger;
+            return trigger == null ? grip : grip.Merge(trigger);
+        }
+
+        private void RememberSelectionButton(XRButton button, VRButtonState state)
+        {
+            // The button that starts a grab decides which one activates; presses while holding do not change it.
+            if (state == VRButtonState.Down && !isInteracting) _actualSelectionButton = button;
+        }
 
         private enum ButtonMappingType
         {
@@ -524,6 +525,7 @@ namespace Shababeek.Interactions
             DisposeBSubscription();
         }
 
+        /// <summary>Drops or stops hovering the given interactable if this interactor is using it.</summary>
         public void Release(InteractableBase interactableBase)
         {
             if(currentInteractable!=interactableBase) return;
@@ -569,6 +571,7 @@ namespace Shababeek.Interactions
             }
         }
     }
+    /// <summary>UnityEvent that carries the interactor.</summary>
     [System.Serializable]
     public class InteractorUnityEvent : UnityEvent<InteractorBase> { }
 }

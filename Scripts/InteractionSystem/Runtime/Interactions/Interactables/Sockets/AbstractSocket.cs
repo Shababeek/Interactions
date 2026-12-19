@@ -1,5 +1,5 @@
 using System;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 using UnityEngine.Events;
 

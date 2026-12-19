@@ -1,9 +1,10 @@
 using Shababeek.ReactiveVars;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 
 namespace Shababeek.Interactions
 {
+    /// <summary>Writes a slider's step and position into variables and raises game events when the step changes or is confirmed.</summary>
     [AddComponentMenu("Shababeek/Interactions/Writers/Slider Variable Writer")]
     [RequireComponent(typeof(SliderInteractable))]
     public class SliderVariableWriter : MonoBehaviour

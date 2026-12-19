@@ -291,7 +291,7 @@ Press Play! Put on your VR headset, reach for the cube, and press the **Grip** b
 
 
 #### ✅ Result
-<!-- IMAGE TODO: Images/Grabable/grabable-audio-feedback.png | Grabable — grab/release wired to Audio Source -->
+<img src="../Images/Grabable/grabable-audio-feedback.png" width="420" alt="Grabable with On Selected and On Deselected wired to Audio Source Play">
 
 *Inspector or Play Mode view: audio feedback on grab and release.*
 
@@ -609,7 +609,7 @@ When you grab an object:
 ### Compatibility
 - **Unity Version:** 6000.3 or newer
 - **Dependencies:**
-  - Unity Input System/ or Input Manager (see config.md)
+  - Unity Input System package (see [Config](../Core/config.md))
   - PoseConstrainer (added automatically)
   - InteractableBase (inherited)
 - **Platforms:** All platforms (PC VR, Quest, PSVR, etc.)

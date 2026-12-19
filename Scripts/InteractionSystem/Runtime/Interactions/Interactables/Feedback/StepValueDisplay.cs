@@ -1,5 +1,5 @@
 using TMPro;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 
 namespace Shababeek.Interactions.Feedback

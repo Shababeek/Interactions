@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Shababeek.Interactions.Core;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 
 namespace Shababeek.Interactions.Tests
@@ -58,6 +59,23 @@ namespace Shababeek.Interactions.Tests
             Assert.IsFalse(_left.Interacting);
             Assert.AreEqual(InteractionState.None, _interactable.CurrentState);
             Assert.AreEqual(1, _interactable.DeSelectCallCount);
+        }
+
+        [Test]
+        public void DeSelect_RaisesNoHoverEvents()
+        {
+            _left.Hover(_interactable);
+            _left.Select();
+            int hoverStarts = 0, hoverEnds = 0;
+            var subscriptions = new CompositeDisposable();
+            _interactable.OnHoverStarted.Subscribe(_ => hoverStarts++).AddTo(subscriptions);
+            _interactable.OnHoverEnded.Subscribe(_ => hoverEnds++).AddTo(subscriptions);
+
+            _left.DeSelect();
+            subscriptions.Dispose();
+
+            Assert.AreEqual(0, hoverStarts, "releasing must not flash a hover on the released object");
+            Assert.AreEqual(0, hoverEnds);
         }
 
         [Test]

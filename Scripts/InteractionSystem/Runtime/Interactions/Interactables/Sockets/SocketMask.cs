@@ -12,12 +12,15 @@ namespace Shababeek.Interactions
     {
         [SerializeField] private int value;
 
+        /// <summary>Raw bit mask.</summary>
         public int Value => value;
+        /// <summary>True when no category is set.</summary>
         public bool IsEmpty => value == 0;
 
         /// <summary>Returns true if any bit is set in both masks.</summary>
         public bool Overlaps(SocketMask other) => (value & other.value) != 0;
 
+        /// <summary>Creates a mask from raw bits.</summary>
         public static SocketMask FromInt(int v) => new SocketMask { value = v };
         public static implicit operator int(SocketMask m) => m.value;
 

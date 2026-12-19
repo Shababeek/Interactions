@@ -9,6 +9,7 @@ namespace Shababeek.Interactions.Core
     /// Input manager implementation that uses keyboard input for hand and finger simulation in the interaction system.
     /// Left Ctrl/Alt drive the left hand, Right Ctrl/Alt drive the right hand.
     /// </summary>
+    [System.Obsolete("The interaction system reads input through IHandInputProvider. This component is no longer used.")]
     public class KeyboardBasedInput : InputManagerBase
     {
         private void Update()

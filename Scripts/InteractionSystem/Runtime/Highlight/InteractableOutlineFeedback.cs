@@ -1,5 +1,5 @@
 using UnityEngine;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using Shababeek.Interactions;
 
 namespace Shababeek.Interactions.Highlight

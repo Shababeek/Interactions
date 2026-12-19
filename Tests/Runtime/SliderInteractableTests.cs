@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 using UnityEngine.TestTools;
 

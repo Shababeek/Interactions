@@ -2,7 +2,7 @@ using System;
 using Shababeek.Interactions.Core;
 using Shababeek.ReactiveVars;
 using TMPro;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -30,7 +30,7 @@ namespace Shababeek.Interactions
     /// This component creates a physical button that can be pressed by VR controllers.
     /// It provides smooth press animations and prevents rapid-fire clicking through cooldown.
     /// The button raises events for click, button down, and button up actions with
-    /// corresponding UniRx observables for reactive programming.
+    /// corresponding observables for reactive programming.
     /// </remarks>
     [AddComponentMenu(menuName: "Shababeek/Interactions/Interactables/VRButton")]
     public class VRButton : MonoBehaviour

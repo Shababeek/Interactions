@@ -371,10 +371,10 @@ If button pops out instead of pressing in, swap Normal and Pressed position valu
 vrButton.Button = capTransform;
 ```
 
-### Observables (UniRx)
+### Observables
 
 ```csharp
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 
 // Subscribe to click events reactively
 vrButton.OnClick

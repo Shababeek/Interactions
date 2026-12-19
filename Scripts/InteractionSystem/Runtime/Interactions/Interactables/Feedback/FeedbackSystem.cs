@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Shababeek.Interactions;
 using Shababeek.Interactions.Core;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 
 namespace Shababeek.Interactions.Feedback

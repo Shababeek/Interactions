@@ -3,8 +3,8 @@
     "rootNamespace": "Shababeek.Interactions.Tests",
     "references": [
         "Shababeek.Interactions",
+        "Shababeek.Interactions.Editor",
         "Shababeek.ReactiveVars",
-        "UniRx",
         "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

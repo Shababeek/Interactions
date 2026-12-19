@@ -1,6 +1,6 @@
 using System;
 using Shababeek.Interactions;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 
 namespace Shababeek.Sequencing

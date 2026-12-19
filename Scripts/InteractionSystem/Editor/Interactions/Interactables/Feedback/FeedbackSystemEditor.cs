@@ -15,6 +15,8 @@ namespace Shababeek.Interactions.Editors
     public class FeedbackSystemEditor : Editor
     {
         private SerializedProperty _feedbacksProperty;
+        private const float FoldoutWidth = 12f;
+        private const float TypeLabelWidth = 80f;
         private readonly List<bool> _foldoutStates = new List<bool>();
 
         private void OnEnable()
@@ -139,7 +141,9 @@ namespace Shababeek.Interactions.Editors
             EditorGUILayout.BeginHorizontal();
             
             // Foldout
-            _foldoutStates[index] = EditorGUILayout.Foldout(_foldoutStates[index], "", true);
+            var foldoutRect = GUILayoutUtility.GetRect(FoldoutWidth, EditorGUIUtility.singleLineHeight, GUILayout.Width(FoldoutWidth));
+            foldoutRect.x += FoldoutWidth;
+            _foldoutStates[index] = EditorGUI.Foldout(foldoutRect, _foldoutStates[index], GUIContent.none, true);
             
             // Enabled toggle
             var enabledProp = feedbackProp.FindPropertyRelative("enabled");
@@ -164,14 +168,14 @@ namespace Shababeek.Interactions.Editors
                 normal = { textColor = isEnabled ? GUI.skin.label.normal.textColor : Color.gray }
             };
             
-            EditorGUILayout.LabelField(nameProp.stringValue, labelStyle);
+            GUILayout.Label(nameProp.stringValue, labelStyle, GUILayout.MinWidth(40f), GUILayout.ExpandWidth(true));
             
             // Type label
             var typeStyle = new GUIStyle(EditorStyles.miniLabel)
             {
                 alignment = TextAnchor.MiddleRight
             };
-            GUILayout.Label($"[{GetFeedbackTypeName(feedback)}]", typeStyle, GUILayout.Width(120));
+            GUILayout.Label($"[{GetFeedbackTypeName(feedback)}]", typeStyle, GUILayout.Width(TypeLabelWidth));
             
             // Validation status
             if (isEnabled)
@@ -296,8 +300,8 @@ namespace Shababeek.Interactions.Editors
             if (HasLegacyHapticValues(prop))
             {
                 EditorGUILayout.HelpBox(
-                    "Empty pattern slots fall back to this component's legacy amplitude/duration values at runtime. " +
-                    "Assign pattern assets to take over.", MessageType.Info);
+                    "An empty slot plays a plain pulse with the strength and length saved on this component. " +
+                    "Assign a pattern asset to replace it.", MessageType.Info);
             }
         }
 

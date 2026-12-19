@@ -87,12 +87,15 @@ namespace Shababeek.Interactions
         // ================================================================
 
         public Vector2Int GridSize => gridSize;
+        /// <summary>Item currently held over the grid, if any.</summary>
         public Socketable Hovering => _hovering;
+        /// <summary>Cell the hovering item would be placed at, or null when there is none.</summary>
         public Vector2Int? HoverAnchor => _hoverAnchor;
 
         /// <summary>The footprint of the hovering item (GridItem.Footprint or 1x1 fallback). 0x0 if not hovering.</summary>
         public Vector2Int HoverFootprint => _hovering != null ? GetFootprint(_hovering) : Vector2Int.zero;
 
+        /// <summary>Whether the cell holds an item.</summary>
         public bool IsCellOccupied(int x, int y) => _packer != null && _packer.IsCellOccupied(x, y);
 
         /// <summary>
@@ -161,7 +164,9 @@ namespace Shababeek.Interactions
             return transform.position;
         }
 
+        /// <summary>Size of one cell in metres.</summary>
         public Vector2 CellWorldSize => cellWorldSize;
+        /// <summary>Local plane the grid lies in.</summary>
         public LocalDirection GridPlane => gridPlane;
 
         /// <summary>Local offset of the grid center (for the Canvas overlay to match).</summary>
@@ -190,7 +195,9 @@ namespace Shababeek.Interactions
                 return Quaternion.LookRotation(forward, yAxis);
             }
         }
+        /// <summary>Raised after an item is inserted or removed.</summary>
         public UnityEvent OnGridChanged => onGridChanged;
+        /// <summary>Raised when the hover cell changes; null when nothing is hovering.</summary>
         public UnityEvent<Vector2Int?> OnHoverChanged => _onHoverChanged;
 
         // ================================================================

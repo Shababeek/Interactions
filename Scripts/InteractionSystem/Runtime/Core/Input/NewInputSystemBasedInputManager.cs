@@ -5,6 +5,7 @@ namespace Shababeek.Interactions.Core
     /// <summary>
     /// Input manager using Unity's new Input System, mapping each VR button to a finger (0=thumb, 4=pinky) for both hands.
     /// </summary>
+    [System.Obsolete("The interaction system reads input through IHandInputProvider. This component is no longer used.")]
     internal class NewInputSystemBasedInputManager : InputManagerBase
     {
         [Tooltip("Input actions for the left hand.")]

@@ -1,6 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 
 namespace Shababeek.Interactions.Tests

@@ -18,7 +18,7 @@ A comprehensive Unity package for building advanced VR/AR and 3D interactions wi
 ### **Developer Friendly**
 - ScriptableObject-driven architecture
 - Comprehensive editor tools with real-time preview
-- UniRx integration for reactive programming
+- Observable events (`IObservable<T>`) with no third-party dependency
 - Clear separation of concerns
 - Hand poses are independent of VR SDKs, so they also work in non-XR games
 
@@ -189,7 +189,7 @@ Additional functionality:
 
 ### Event System
 - UnityEvent integration for designer workflows
-- UniRx observables for reactive programming
+- Observables for reactive programming
 - Scriptable events for decoupled architecture
 - Built-in lifecycle events (hover, select, activate)
 
@@ -305,7 +305,7 @@ Special thanks to all contributors and the Unity VR community.
 - [x] Variable connection visualizer 
 
 ### Architecture
-- [ ] UniRx to R3 migration (adapter layer for gradual transition is being implemented)
+- [x] UniRx dependency removed (replaced by a small built-in observable layer in Reactive Vars)
 - [ ] Extract common driver base class
 - [ ] Assembly definition restructuring ( move the utilites to a new package)
 - [x] Unit test suite (EditMode and PlayMode suites under `Tests/`)

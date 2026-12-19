@@ -1,3 +1,4 @@
+using System;
 using Shababeek.Interactions.Animations.Constraints;
 using Shababeek.Interactions.Core;
 using UnityEngine;
@@ -38,6 +39,7 @@ namespace Shababeek.Interactions
 
         private Rigidbody _body;
         private bool _wasKinematic;
+        private bool _handOverInProgress;
 
         /// <summary>True while both hands are holding this object.</summary>
         public bool IsTwoHanded => IsSelected && SecondaryInteractor != null;
@@ -63,10 +65,12 @@ namespace Shababeek.Interactions
         /// <inheritdoc/>
         protected override bool Select()
         {
-            // Freeze physics for the duration of the grab; prior state restored on release.
+            // Freeze physics for the duration of the grab. During a hand-over the body is already
+            // frozen by the first hand, so the state recorded at the original grab is kept.
             if (_body != null)
             {
-                _wasKinematic = _body.isKinematic;
+                if (!_handOverInProgress) _wasKinematic = _body.isKinematic;
+                _handOverInProgress = false;
                 _body.isKinematic = true;
             }
 
@@ -80,6 +84,24 @@ namespace Shababeek.Interactions
             return abort;
         }
 
+        private async void ReleaseBodyIfHandOverFails()
+        {
+            try
+            {
+                // Promotion of the second hand happens on the next frame; give it one more to land.
+                await Awaitable.NextFrameAsync(destroyCancellationToken);
+                await Awaitable.NextFrameAsync(destroyCancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (!_handOverInProgress || IsSelected) return;
+            _handOverInProgress = false;
+            if (_body != null) _body.isKinematic = !canBeThrown && _wasKinematic;
+        }
+
         /// <inheritdoc/>
         protected override void DeSelected()
         {
@@ -88,10 +110,23 @@ namespace Shababeek.Interactions
 
             base.DeSelected();
 
-            if (_body != null) _body.isKinematic = _wasKinematic;
+            // A released body is dynamic so it can fall and be thrown, even when it was authored
+            // kinematic-at-rest. During a hand-over it stays frozen for the hand that keeps it.
+            if (_body != null)
+            {
+                if (handingOver)
+                {
+                    _handOverInProgress = true;
+                    ReleaseBodyIfHandOverFails();
+                }
+                else
+                {
+                    _body.isKinematic = !canBeThrown && _wasKinematic;
+                }
+            }
 
-            // Order matters: ApplyThrow is a no-op on kinematic bodies, so kinematic state is
-            // restored first. No throw during a hand-over — the other hand keeps the object.
+            // Order matters: ApplyThrow is a no-op on kinematic bodies, so the body is made
+            // dynamic first. No throw during a hand-over — the other hand keeps the object.
             if (canBeThrown && _body != null && !handingOver)
             {
                 throwable.ApplyThrow();

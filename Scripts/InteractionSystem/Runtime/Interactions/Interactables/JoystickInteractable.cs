@@ -1,10 +1,11 @@
 using System;
 using UnityEngine;
 using Shababeek.ReactiveVars;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 
 namespace Shababeek.Interactions
 {
+    /// <summary>How the hand position is turned into a stick angle.</summary>
     public enum JoystickProjectionMethod
     {
         DirectionProjection,
@@ -65,8 +66,10 @@ namespace Shababeek.Interactions
         /// </summary>
         public IObservable<Vector2> OnRotationChanged => onRotationChanged.AsObservable();
         
+        /// <summary>Current tilt in degrees (x is pitch, y is yaw).</summary>
         public Vector2 CurrentRotation => currentRotation;
 
+        /// <summary>Current tilt mapped to 0-1 across each axis range.</summary>
         public Vector2 NormalizedRotation => normalizedRotation;
 
         /// <summary>
@@ -114,12 +117,14 @@ namespace Shababeek.Interactions
             }
         }
         
+        /// <summary>Height of the plane the hand is projected onto, above the stick base.</summary>
         public float ProjectionPlaneHeight
         {
             get => projectionPlaneHeight;
             set => projectionPlaneHeight = Mathf.Max(0.01f, value);
         }
         
+        /// <summary>How the hand position is turned into a stick angle.</summary>
         public JoystickProjectionMethod ProjectionMethod
         {
             get => projectionMethod;
@@ -311,6 +316,7 @@ namespace Shababeek.Interactions
         }
 
 
+        /// <summary>Tilts the stick to a 0-1 position on each axis.</summary>
         public void SetNormalizedRotation(float normalizedX, float normalizedZ)
         {
             float xAngle = Mathf.Lerp(xRotationRange.x, xRotationRange.y, normalizedX);
@@ -318,6 +324,7 @@ namespace Shababeek.Interactions
             
             SetRotation(xAngle, zAngle);
         }
+        /// <summary>Returns the stick to its rest rotation.</summary>
         public void ResetToOriginal()
         {
             interactableObject.transform.localRotation = _originalRotation;

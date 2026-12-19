@@ -2,7 +2,6 @@
     "name": "Shababeek.Interactions.Editor",
     "rootNamespace": "",
     "references": [
-        "GUID:560b04d1a97f54a4e82edc0cbbb69285",
         "GUID:07dab361b6fe3446cad11cb062ee9271",
         "GUID:bdcbe4795b834757b49cdee7be5d0dd3",
         "GUID:75469ad4d38634e559750d17036d5f7c",

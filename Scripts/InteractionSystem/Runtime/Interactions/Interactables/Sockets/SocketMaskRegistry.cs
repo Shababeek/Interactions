@@ -13,6 +13,7 @@ namespace Shababeek.Interactions
 
         [SerializeField] private string[] names = new string[MaxCategories];
 
+        /// <summary>Display name of a mask category, or empty when the index is out of range.</summary>
         public string GetName(int index)
         {
             if (index < 0 || index >= MaxCategories) return string.Empty;

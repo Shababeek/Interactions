@@ -42,7 +42,9 @@ namespace Shababeek.Interactions.Core
         [SerializeField, Range(0.1f, 0.95f)] private float snapTurnThreshold = 0.7f;
 
         [Header("Input")]
+        [Tooltip("Stick action that moves the rig. A Vector2.")]
         [SerializeField] private InputActionProperty moveAction;
+        [Tooltip("Stick action that turns the rig. A Vector2; only the horizontal axis is read.")]
         [SerializeField] private InputActionProperty turnAction;
 
         private CharacterController _controller;

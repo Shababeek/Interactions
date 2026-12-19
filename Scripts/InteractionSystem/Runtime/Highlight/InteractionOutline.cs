@@ -22,6 +22,7 @@ namespace Shababeek.Interactions.Highlight
   public class InteractionOutline : MonoBehaviour {
     private static HashSet<Mesh> registeredMeshes = new HashSet<Mesh>();
 
+    /// <summary>Which parts of the object the outline covers.</summary>
     public enum Mode {
       OutlineAll,
       OutlineVisible,
@@ -36,6 +37,7 @@ namespace Shababeek.Interactions.Highlight
       OutlineVisibleAndHidden
     }
 
+    /// <summary>Which parts of the object the outline covers.</summary>
     public Mode OutlineMode {
       get { return outlineMode; }
       set {
@@ -61,6 +63,7 @@ namespace Shababeek.Interactions.Highlight
       }
     }
 
+    /// <summary>Outline colour.</summary>
     public Color OutlineColor {
       get { return outlineColor; }
       set {
@@ -69,6 +72,7 @@ namespace Shababeek.Interactions.Highlight
       }
     }
 
+    /// <summary>Outline thickness.</summary>
     public float OutlineWidth {
       get { return outlineSize; }
       set {
@@ -82,13 +86,15 @@ namespace Shababeek.Interactions.Highlight
       public List<Vector3> data;
     }
 
+    [Tooltip("Which parts of the object are outlined: visible, hidden behind other objects, or both.")]
     [SerializeField]
     private Mode outlineMode;
 
     [SerializeField]
     private Color outlineColor = new Color(1f, 1f, 1f, 0.2f);
 
-     [SerializeField, Range(0f, 50f)]
+    [Tooltip("Outline thickness.")]
+    [SerializeField, Range(0f, 50f)]
     private float outlineSize = 0.1f;
 
     [SerializeField, Range(0f, 1f), Tooltip("Alpha multiplier for the occluded pass in OutlineVisibleAndHidden mode.")]

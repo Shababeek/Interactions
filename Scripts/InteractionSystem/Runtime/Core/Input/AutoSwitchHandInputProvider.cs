@@ -1,6 +1,6 @@
 #if XR_HANDS_AVAILABLE
 using System;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 
 namespace Shababeek.Interactions.Core

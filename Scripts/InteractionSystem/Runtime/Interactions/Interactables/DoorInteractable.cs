@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Events;
 using Shababeek.ReactiveVars;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 
 namespace Shababeek.Interactions
 {

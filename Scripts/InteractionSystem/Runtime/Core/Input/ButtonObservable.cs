@@ -1,12 +1,12 @@
 using System;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 
 namespace Shababeek.Interactions.Core
 {
     /// <summary>
     /// Observable for button state changes, allowing subscription to button events in the interaction system.
-    /// Provides a clean UniRx-based implementation for button state management.
+    /// Provides button state as an observable.
     /// </summary>
     public class ButtonObservable
     {

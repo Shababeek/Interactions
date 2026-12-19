@@ -45,6 +45,7 @@ namespace Shababeek.Interactions
         private bool _detached;
         private bool _looseFired;    // guards the fully-loosened event/detach to once
 
+        /// <summary>Tool categories that fit this fastener.</summary>
         public SocketMask FastenerMask => fastenerMask;
 
         /// <summary>Thread/rotation axis in world space.</summary>

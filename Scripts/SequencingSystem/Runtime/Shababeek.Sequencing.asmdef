@@ -3,8 +3,7 @@
     "rootNamespace": "Shababeek.Sequencing",
     "references": [
         "Shababeek.Interactions",
-        "Shababeek.ReactiveVars",
-        "UniRx"
+        "Shababeek.ReactiveVars"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

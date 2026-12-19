@@ -48,7 +48,7 @@ namespace Shababeek.Interactions.Core
         [SerializeField]
         private int playerLayer;
 
-        [Header("Input Manager Settings")]
+        [Header("Input Settings")]
         [Tooltip(
             "Type of input manager to use for the interaction system. InputSystem is recommended for modern projects.")]
         [SerializeField]

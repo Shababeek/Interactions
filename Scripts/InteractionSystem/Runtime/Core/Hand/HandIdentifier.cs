@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace Shababeek.Interactions.Core
 {
+    /// <summary>Which hand.</summary>
     public enum HandIdentifier
     {
         Left = 1,

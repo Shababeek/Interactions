@@ -30,7 +30,7 @@ namespace Shababeek.Interactions.Editors
 
             if (player.IsPlaying)
             {
-                EditorGUILayout.HelpBox($"Playing… {player.Time:F1}s / {player.Recording.Duration:F1}s.", MessageType.Warning);
+                EditorGUILayout.HelpBox($"Playing… {player.PlaybackTime:F1}s / {player.Recording.Duration:F1}s.", MessageType.Warning);
                 if (GUILayout.Button("Stop")) player.Stop();
             }
             else if (GUILayout.Button("Play"))

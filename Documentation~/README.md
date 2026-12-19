@@ -71,8 +71,9 @@ Components you add to objects to make them interactive.
 |----------|-------------|
 | **[Interactors](Interactors/Interactors.md)** | Hand component, Trigger Interactor, Raycast Interactor |
 | **[Interaction Core](Core/InteractionCoreUserManual.md)** | Camera Rig, Hand, physics hands |
-| **[Input providers and locomotion](Core/InputAndLocomotion.md)** | Controller and hand-tracking input, smooth move and snap turn |
+| **[Input providers and locomotion](Core/InputAndLocomotion.md)** | Controller and hand-tracking input, smooth move, snap turn and teleport |
 | **[Interaction zones](Core/InteractionZones.md)** | Scene view guide to where the player can reach |
+| **[Setup Validator](Core/SetupValidator.md)** | Finds missing layers, colliders and references in the project and scene |
 | **[PoseConstrainer](PoseSystem/PoseConstrainer.md)** | Hand poses and grab points on an object |
 | **[Animations and poses](PoseSystem/AnimationsUserManual.md)** | Hand Data, poses and the pose controller |
 | **[Pose migration guide](PoseSystem/MuscleBasedMigration.md)** | Moving to muscle-based poses |
@@ -137,7 +138,7 @@ Right-click in the Hierarchy > **Shababeek**:
 - **Create** > Button, Drawer, Joystick, Lever, Switch, Wheel — a ready-made interactable with a placeholder model
 - **Make Into** > Grabbable, Drawer, Joystick, Lever, Wheel — convert the selected object
 
-Top menu > **Shababeek**: **Setup Wizard**, **Initialize Scene**, **Finger Collider Setup**.
+Top menu > **Shababeek**: **Setup Wizard**, **Setup Validator**, **Initialize Scene**, **Finger Collider Setup**.
 
 Other components are added with **Add Component > Shababeek > Interactions**.
 

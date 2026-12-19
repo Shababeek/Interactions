@@ -4,7 +4,6 @@
     "references": [
         "Shababeek.Interactions",
         "Shababeek.ReactiveVars",
-        "UniRx",
         "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

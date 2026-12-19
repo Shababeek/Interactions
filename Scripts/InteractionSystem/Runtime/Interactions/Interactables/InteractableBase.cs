@@ -2,7 +2,7 @@ using System;
 using Shababeek.ReactiveVars;
 using UnityEngine;
 using Shababeek.Interactions.Core;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 
 namespace Shababeek.Interactions
 {
@@ -59,6 +59,7 @@ namespace Shababeek.Interactions
         [Tooltip("The current interaction state of this interactable.")] 
         [SerializeField] [ReadOnly] private InteractionState currentState;
 
+        [Tooltip("Seconds after release before the object returns to its own layers, so it does not collide with the hand that dropped it.")]
         [SerializeField] private float delayBeforeChangingLayers = .1f;
 
         [Tooltip("Indicates whether this interactable is currently being used (secondary button pressed).")]
@@ -191,12 +192,14 @@ namespace Shababeek.Interactions
         public bool IsUsing => isUsing;
 
 
+        /// <summary>Hands allowed to interact with this object.</summary>
         public InteractionHand InteractionHand
         {
             get => interactionHand;
             set => interactionHand = value;
         }
 
+        /// <summary>Pose Constrainer used for the given hand.</summary>
         public PoseConstrainer this[HandIdentifier index] => Constrainer;
 
         protected virtual void Awake()
@@ -644,6 +647,7 @@ namespace Shababeek.Interactions
             _collisionLayers = new int[_colliders.Length];
         }
 
+        /// <summary>Creates the scale compensator and interactable object children if they are missing.</summary>
         public void ValidateAndCreateHierarchy()
         {
             ValidateScaleCompensator();

@@ -1,7 +1,7 @@
 using System;
 using Shababeek.Interactions.Animations;
 using Shababeek.Interactions.Animations.Constraints;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -44,7 +44,11 @@ namespace Shababeek.Interactions.Core
         /// <summary>
         /// Observable for trigger button state changes.
         /// </summary>
-        public IObservable<VRButtonState> OnTriggerTriggerButtonStateChange => config?[hand]?.TriggerObservable;
+        public IObservable<VRButtonState> OnTriggerButtonStateChange => config?[hand]?.TriggerObservable;
+
+        /// <summary>Misspelled name of <see cref="OnTriggerButtonStateChange"/>, kept so existing scripts compile.</summary>
+        [Obsolete("Use OnTriggerButtonStateChange.")]
+        public IObservable<VRButtonState> OnTriggerTriggerButtonStateChange => OnTriggerButtonStateChange;
         
         /// <summary>
         /// Observable for grip button state changes.
@@ -81,7 +85,7 @@ namespace Shababeek.Interactions.Core
         /// Observable that fires on any button press (trigger, grip, or thumb).
         /// </summary>
         public IObservable<VRButtonState> OnAnyButtonStateChange =>
-            OnTriggerTriggerButtonStateChange?.Merge(OnGripButtonStateChange);
+            OnTriggerButtonStateChange?.Merge(OnGripButtonStateChange);
 
         /// <summary>
         /// Finger value by finger name (0-1, where 0 is extended and 1 is curled).

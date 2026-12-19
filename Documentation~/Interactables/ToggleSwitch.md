@@ -94,7 +94,7 @@ toggle.DecrementStep();       // previous step (clamped)
 toggle.SetNormalizedStep(0.5f);
 toggle.ResetToStartingStep();
 
-// React (UniRx)
+// React (needs using Shababeek.ReactiveVars.Rx)
 toggle.OnStepChanged.Subscribe(s => Debug.Log($"Step {s}"));
 toggle.OnStepConfirmed.Subscribe(s => Debug.Log($"Committed {s}"));
 toggle.OnValueChanged.Subscribe(v => Debug.Log($"Value {v:F2}"));

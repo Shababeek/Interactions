@@ -1,9 +1,10 @@
 using System;
 using UnityEngine;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 namespace Shababeek.Interactions.Core
 {
     /// <summary>Base class for managing hand input from various sources.</summary>
+    [System.Obsolete("The interaction system reads input through IHandInputProvider. This component is no longer used.")]
     public abstract class InputManagerBase : MonoBehaviour
     {
         /// <summary>Left hand input implementation.</summary>

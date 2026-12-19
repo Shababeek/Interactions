@@ -173,7 +173,7 @@ floatEvent.Raise(42f);
 **How to use:**
 1. Create derived classes for specific types (FloatVariable, IntVariable, etc.)
 2. Set values through code or inspector
-3. Subscribe to value changes using UniRx
+3. Subscribe to value changes with `Subscribe` (namespace `Shababeek.ReactiveVars.Rx`)
 
 **Inspector Settings:**
 - **Value**: The current value stored by the variable
@@ -283,7 +283,7 @@ private float alpha; // Will show as a slider with editable range and debug valu
 ### Event System
 1. **Asset Organization**: Keep GameEvents in organized folders
 2. **Event Naming**: Use descriptive names for your events
-3. **Unsubscribe**: UniRx subscriptions are automatically managed by GameEventListener
+3. **Unsubscribe**: subscriptions are managed by GameEventListener
 4. **Inspector Connections**: Use the inspector to connect events when possible
 
 ### Variable System
@@ -296,7 +296,7 @@ private float alpha; // Will show as a slider with editable range and debug valu
 1. **Tween Scale**: Adjust the VariableTweener's scale based on your needs
 2. **Event Frequency**: Avoid raising events every frame unless necessary
 3. **Variable Updates**: Variables automatically trigger events when values change
-4. **Memory Management**: UniRx subscriptions are automatically disposed
+4. **Memory Management**: subscriptions are disposed automatically
 
 ---
 

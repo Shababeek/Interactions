@@ -1,4 +1,4 @@
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 using Shababeek.ReactiveVars;
 

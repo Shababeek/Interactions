@@ -71,7 +71,6 @@ namespace Shababeek.Interactions.Animations
         [Tooltip("Which pose system to drive the fingers with. LegacyBoneBased uses per-finger AvatarMasks on a custom skeleton. MuscleBased reads humanoid muscle values from clips and requires a Humanoid rig; it supports animation retargeting but ignores the AvatarMasks below.")]
         [SerializeField] private HandPoseSystem poseSystem = HandPoseSystem.LegacyBoneBased;
 
-        [Header("Hand Prefabs")]
         [Tooltip("The left hand prefab must have HandAnimationController Script attached")]
         [HideInInspector] [SerializeField] private HandPoseController leftHandPrefab;
 

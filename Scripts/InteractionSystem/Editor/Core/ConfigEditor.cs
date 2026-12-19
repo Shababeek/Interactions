@@ -109,7 +109,7 @@ namespace Shababeek.Interactions.Editors
             EditorGUILayout.Space();
 
             // Input Manager Section
-            EditorGUILayout.LabelField("Input Manager Settings", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Input Settings", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(_inputTypeProp,
                 new GUIContent("Input Type", "Type of input manager to use for the interaction system"));
 

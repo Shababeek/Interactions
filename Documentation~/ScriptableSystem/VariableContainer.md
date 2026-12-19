@@ -73,7 +73,7 @@
 
 ## Inspector Reference
 
-<!-- IMAGE TODO: Images/Scriptable_System/variable-container-inspector.png | Variable Container — Inspector -->
+<img src="../Images/Scriptable_System/variable-container-inspector.png" width="400" alt="Variable Container Inspector with three variables and one event">
 
 *Variable Container Inspector: variables list and events section.*
 

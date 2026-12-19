@@ -201,6 +201,7 @@ namespace Shababeek.Interactions
             else _rightActiveGrabPointIndex = index;
         }
 
+        /// <summary>Applies this object's pose to the hand.</summary>
         public void ApplyConstraints(Hand interactor)
         {
             ApplyConstraints(interactor, null);

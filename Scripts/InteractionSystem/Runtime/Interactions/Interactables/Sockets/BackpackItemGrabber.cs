@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Shababeek.Interactions.Core;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 
 namespace Shababeek.Interactions
 {
+    /// <summary>Lets a hand take an item straight out of an inventory grid with the grip button.</summary>
     [RequireComponent(typeof(InventoryGridSocket))]
     [AddComponentMenu("Shababeek/Interactions/Interactables/Backpack Item Grabber")]
     public class BackpackItemGrabber : MonoBehaviour

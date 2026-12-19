@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;

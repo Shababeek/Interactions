@@ -2,7 +2,7 @@ using System;
 using Shababeek.Interactions;
 using UnityEngine;
 using Shababeek.Interactions.Core;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 
 namespace Shababeek.Sequencing
 {

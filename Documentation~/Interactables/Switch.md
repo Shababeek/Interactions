@@ -76,7 +76,7 @@ mySwitch.SetState(true);   // turn on
 mySwitch.SetState(false);  // turn off
 mySwitch.Toggle();         // flip
 
-// React to changes (UniRx)
+// React to changes (needs using Shababeek.ReactiveVars.Rx)
 mySwitch.OnStateChanged
     .Subscribe(on => Debug.Log($"Switch is now {(on ? "ON" : "OFF")}"));
 

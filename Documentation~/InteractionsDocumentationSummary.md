@@ -54,8 +54,7 @@ Back to the [documentation index](README.md).
 
 ## Known gaps in existing pages
 
-- **Images.** 28 screenshots and GIFs are referenced but not captured; see [ImagesTodo.md](ImagesTodo.md). The haptic feedback screenshot in the Feedback System manual predates pattern slots and should be retaken.
-- **Interaction Core manual** describes the legacy input manager and keyboard debug keys as current options.
+- **Images.** 24 screenshots and GIFs are referenced but not captured; see [ImagesTodo.md](ImagesTodo.md).
 - **ScriptableSystem pages** duplicate material from the ReactiveVars package and can drift from it.
 - **Hierarchy menus** cover only the original interactables, so manuals for newer components can only say "Add Component".
 

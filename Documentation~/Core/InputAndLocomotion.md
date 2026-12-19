@@ -78,6 +78,42 @@ Adds smooth movement and snap turning to the Camera Rig. Movement is relative to
 
 ---
 
+## Teleport Locomotion
+
+**Teleport Locomotion** lets the player jump to a spot they point at. Push the right stick forward to show a curved line from the hand, aim it, and release to move. It can sit on the same Camera Rig as Camera Rig Locomotion: forward on the right stick teleports, left and right still snap turn.
+
+<img src="../Images/Core/teleport-locomotion.png" width="400" alt="Teleport Locomotion component">
+
+*Teleport Locomotion with its default values.*
+
+### Setup
+
+1. Select the **Camera Rig** and add **Teleport Locomotion**.
+2. Set **Teleport Layers** to the layers the player may land on (floors).
+3. Leave **Blocking Layers** on Everything so walls stop the line.
+4. Press Play. With no headset, hold **T** to aim and release to teleport.
+
+The references fill themselves in from the Camera Rig: the rig is moved, the head is kept above the landing point, and the line starts at the right hand. A line and a landing ring are created if you do not assign your own.
+
+### Settings
+
+| Field | What it does |
+|-------|--------------|
+| **Aim Action** | The stick used to aim. Defaults to the right controller stick, and the T key |
+| **Aim Threshold / Release Threshold** | How far forward the stick starts aiming, and how far back it must fall to teleport |
+| **Launch Speed** | How far the line reaches |
+| **Arc Gravity** | How sharply the line curves down |
+| **Teleport Layers** | Where the player may land |
+| **Blocking Layers** | What stops the line without being a landing place |
+| **Max Slope** | The steepest surface the player may land on |
+| **Valid Color / Invalid Color** | Line colour with and without a landing point |
+| **Blink** | Closes the Camera Rig eyelids for a moment during the jump. Needs an Eyelid Effect on the rig |
+| **On Teleported** | Invoked after the move, with the landing point |
+
+From code, call `TeleportImmediate(point)` to move the player without aiming.
+
+---
+
 ## Related Documentation
 
 - [Config asset](config.md) — Input actions, layers, hand data

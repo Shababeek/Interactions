@@ -1,6 +1,6 @@
 using Shababeek.Interactions.Animations;
 using Shababeek.Interactions.Core;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -30,6 +30,7 @@ namespace Shababeek.Interactions
     [AddComponentMenu("Shababeek/Interactions/Interactables/Fastener Tool")]
     public class FastenerTool : MonoBehaviour
     {
+        /// <summary>Manual is turned by hand like a wrench; Motor spins at a fixed rate while a button is held.</summary>
         public enum DriveMode { Manual, Motor }
 
         [Tooltip("Categories this tool can turn. Wrench=Nut, Drill=Bolt.")]
@@ -38,7 +39,9 @@ namespace Shababeek.Interactions
         [Tooltip("Tip point used to scan for fasteners. Defaults to this transform.")]
         [SerializeField] private Transform tip;
 
+        [Tooltip("Radius around the tip that is searched for fasteners, in metres.")]
         [SerializeField] private float detectionRadius = 0.05f;
+        [Tooltip("Layers searched for fasteners.")]
         [SerializeField] private LayerMask fastenerLayers = ~0;
 
         [Tooltip("Tool's socket/bit/drive axis in LOCAL space (relative to the tip). On engage the tool SNAPS so this axis becomes coaxial with the fastener axis. Set it to whichever local axis your bit/socket points along — use the cyan Gizmo arrow (select the tool) to verify. Either direction is accepted.")]
@@ -65,7 +68,9 @@ namespace Shababeek.Interactions
         [Tooltip("Seconds between the per-frame 'turning' logs so they don't spam.")]
         [SerializeField] private float turnLogInterval = 0.25f;
 
+        [Tooltip("Raised when the tool locks onto a fastener.")]
         [SerializeField] private UnityEvent<Fastener> onEngaged = new();
+        [Tooltip("Raised when the tool lets go of a fastener.")]
         [SerializeField] private UnityEvent<Fastener> onDisengaged = new();
 
         private readonly Collider[] _hits = new Collider[8];
@@ -98,6 +103,7 @@ namespace Shababeek.Interactions
         private InteractorBase _hiddenHandInteractor;
         private float _nextTurnLogTime;
 
+        /// <summary>Fastener categories this tool fits.</summary>
         public SocketMask ToolMask => toolMask;
 
         private void Awake()

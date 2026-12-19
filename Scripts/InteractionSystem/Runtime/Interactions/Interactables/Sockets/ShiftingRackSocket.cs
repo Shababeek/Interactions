@@ -145,7 +145,9 @@ namespace Shababeek.Interactions
             }
         }
 
+        /// <summary>Raised with the slot index an item would drop into.</summary>
         public UnityEvent<int> OnSlotHighlighted => onSlotHighlighted;
+        /// <summary>Raised when no slot is targeted any more.</summary>
         public UnityEvent OnSlotUnhighlighted => onSlotUnhighlighted;
 
         protected virtual void Awake()

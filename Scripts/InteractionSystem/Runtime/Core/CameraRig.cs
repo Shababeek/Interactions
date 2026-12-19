@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.XR;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 
 namespace Shababeek.Interactions.Core
 {
@@ -20,6 +20,7 @@ namespace Shababeek.Interactions.Core
         public int layer;
     }
 
+    /// <summary>Player rig: owns the camera offset, creates the hands and keeps them on their layers.</summary>
     [AddComponentMenu("Shababeek/Interactions/Camera Rig")]
     public class CameraRig : MonoBehaviour
     {

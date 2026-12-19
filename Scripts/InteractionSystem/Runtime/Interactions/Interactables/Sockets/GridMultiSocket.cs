@@ -41,6 +41,7 @@ namespace Shababeek.Interactions
             CreateGridPivots();
         }
 
+        /// <summary>Number of slots in the grid.</summary>
         public int SocketsCount()
         {
             return gridSize.x * gridSize.y;
@@ -130,6 +131,7 @@ namespace Shababeek.Interactions
             return _occupiedSlots.Count < _gridPivots.Count;
         }
 
+        /// <summary>Nearest free slot to a world position, or null when the grid is full.</summary>
         public Transform FindClosestAvailableSlot(Vector3 worldPosition)
         {
             Transform closestPivot = null;

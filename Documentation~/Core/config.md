@@ -112,7 +112,7 @@ Layers prevent unwanted collisions (like hands colliding with themselves), this 
 
 ---
 
-### Input Manager Settings
+### Input Settings
 
 #### Input Type
 
@@ -489,7 +489,7 @@ float index = left[FingerName.Index];
 // Thumbstick
 Vector2 stick = left.Thumbstick;
 
-// Button presses (UniRx observables)
+// Button presses (observables; needs using Shababeek.ReactiveVars.Rx)
 left.GripObservable.Subscribe(state => Debug.Log(state));
 left.TriggerObservable.Subscribe(state => Debug.Log(state));
 ```

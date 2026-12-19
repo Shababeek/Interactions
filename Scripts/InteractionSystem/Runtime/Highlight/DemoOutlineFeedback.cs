@@ -1,5 +1,5 @@
 using UnityEngine;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using Shababeek.Interactions;
 
 namespace Shababeek.Interactions.Highlight
@@ -24,7 +24,9 @@ namespace Shababeek.Interactions.Highlight
             [Tooltip("Master switch for this state. When off the outline stays hidden for this state.")]
             public bool enabled = true;
             public Color color = new Color(1f, 0.85f, 0.2f, 0.2f);
+            [Tooltip("Outline thickness.")]
             [Range(0f, 5f)] public float width = 0.1f;
+            [Tooltip("Which parts of the object are outlined: visible, hidden behind other objects, or both.")]
             public InteractionOutline.Mode mode = InteractionOutline.Mode.OutlineVisible;
         }
 

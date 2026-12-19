@@ -43,6 +43,10 @@ namespace Shababeek.Interactions.Core
         public bool IsPlaying => _isPlaying;
 
         /// <summary>Current playback head time in seconds.</summary>
+        public float PlaybackTime => _time;
+
+        /// <summary>Old name of <see cref="PlaybackTime"/>. It hides UnityEngine.Time inside this class.</summary>
+        [System.Obsolete("Use PlaybackTime.")]
         public float Time => _time;
 
         /// <summary>The recording assigned to this player.</summary>

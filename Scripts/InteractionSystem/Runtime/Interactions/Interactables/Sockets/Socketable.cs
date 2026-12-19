@@ -1,6 +1,6 @@
 using System;
 using Shababeek.ReactiveVars;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Serialization;
@@ -126,6 +126,7 @@ namespace Shababeek.Interactions
         /// </summary>
         public bool IsReturning => _isReturning;
 
+        /// <summary>Raised when this object is placed in a socket.</summary>
         public IObservable<AbstractSocket> OnSocketedAsObservable => onSocketed.AsObservable();
 
         private void Awake()
@@ -189,6 +190,7 @@ namespace Shababeek.Interactions
             return true;
         }
 
+        /// <summary>Places this object in the socket. Returns false when the socket is full or does not accept it.</summary>
         public bool Insert(AbstractSocket soc)
         {
             // Authoritative acceptance check: availability AND category mask.
@@ -567,6 +569,7 @@ namespace Shababeek.Interactions
             ReturnWithTween();
         }
 
+        /// <summary>Leaves the current socket, if any, and goes back to where the object started.</summary>
         public void ReturnToOriginalState()
         {
             if (isSocketed && socket != null)
@@ -610,6 +613,7 @@ namespace Shababeek.Interactions
         }
     }
 
+    /// <summary>UnityEvent that carries a socket.</summary>
     [System.Serializable]
     public class SocketEvent : UnityEvent<AbstractSocket>
     {

@@ -43,14 +43,12 @@ The configuration system is the central hub that manages all settings for the in
 - **Interactable Layer**: Layer for objects that can be grabbed
 - **Player Layer**: Layer for the player character
 
-#### Input Manager Settings
-- **Input Type**: Choose between InputManager (legacy) or InputSystem (modern)
-- **Left Hand Actions**: Input action references for the left hand
-- **Right Hand Actions**: Input action references for the right hand
+#### Input Settings
+- **Input Type**: Where hand input comes from. **Controller Tracking** reads VR controllers, **Hand Tracking** reads tracked hands, and **Both** switches per hand between the two. Hand Tracking and Both appear only when Unity's XR Hands package is installed.
+- **Left Hand Actions / Right Hand Actions**: Input System action references for each hand's fingers, A and B buttons and thumbstick.
+- **Left / Right Hand Provider (optional override)**: Assign your own input provider for a hand. Leave empty to have one created at runtime.
 
-#### Old Input Manager Settings
-- **Left/Right Hand Input**: Axis names and button mappings for legacy input system
-- **Debug Keys**: Keyboard keys for testing without VR hardware
+See [Input providers and locomotion](InputAndLocomotion.md) for what each provider does.
 
 #### Hand Physics Settings
 - **Hand Mass**: Mass of hand physics objects (higher = more stable, lower = more responsive)
@@ -66,13 +64,14 @@ The configuration system is the central hub that manages all settings for the in
 int leftHandLayer = interactionConfig.LeftHandLayer;
 int rightHandLayer = interactionConfig.RightHandLayer;
 
-// Get input manager
-var inputManager = interactionConfig.InputManager;
+// Read a hand's input directly from its provider
+IHandInputProvider leftInput = interactionConfig[HandIdentifier.Left];
+float indexCurl = leftInput[FingerName.Index];
 
-// Check input type
-if (interactionConfig.InputType == InputManagerType.InputSystem)
+// Check where input comes from
+if (interactionConfig.InputType == Config.TrackingType.ControllerTracking)
 {
-    // Use new input system
+    // Controllers only
 }
 ```
 
@@ -166,15 +165,15 @@ The Hand component provides the interface for accessing hand input and managing 
 var hand = GetComponent<Hand>();
 
 // Subscribe to button state changes
-hand.OnTriggerTriggerButtonStateChange.Subscribe(state => 
+hand.OnTriggerButtonStateChange.Subscribe(state => 
 {
-    if (state == VRButtonState.Pressed)
+    if (state == VRButtonState.Down)
         Debug.Log("Trigger pressed!");
 });
 
 hand.OnGripButtonStateChange.Subscribe(state => 
 {
-    if (state == VRButtonState.Pressed)
+    if (state == VRButtonState.Down)
         Debug.Log("Grip pressed!");
 });
 
@@ -291,57 +290,36 @@ visualizer.Finger = FingerName.Thumb;
 
 ## Input System
 
-The input system provides unified access to hand input regardless of the underlying input method.
+Each hand reads its input from an **input provider**. The Config asset's **Input Type** decides which provider is used, and one is created per hand at runtime, so there is nothing to add to the scene. Providers, their Inspector fields and the hand-tracking requirements are covered in [Input providers and locomotion](InputAndLocomotion.md).
 
-### Input Manager Types
-
-#### InputManager (Legacy)
-- Uses Unity's legacy Input Manager
-- Configure axis names and button mappings in Config asset
-- Provides debug keyboard keys for testing
-
-#### InputSystem (Modern)
-- Uses Unity's new Input System
-- Configure InputAction references in Config asset
-- More flexible and performant
+The system uses Unity's Input System package only. The old `InputManagerBase` components (`KeyboardBasedInput` and the Input System based manager) are no longer used by anything in the package and are marked obsolete. To test without a headset, record a session once and replay it with the [Interaction Recorder](../Systems/InteractionRecording.md).
 
 ### Input Access
+
+Most projects never read input directly: interactables raise events for select, use and the face buttons. When you do need it, read it from the **Hand**.
 
 **Button States:**
 ```csharp
 // Subscribe to button changes
-hand.OnTriggerTriggerButtonStateChange.Subscribe(state => 
+hand.OnTriggerButtonStateChange.Subscribe(state =>
 {
-    switch (state)
-    {
-        case VRButtonState.Pressed:
-            Debug.Log("Trigger pressed");
-            break;
-        case VRButtonState.Released:
-            Debug.Log("Trigger released");
-            break;
-        case VRButtonState.Held:
-            Debug.Log("Trigger held");
-            break;
-    }
+    if (state == VRButtonState.Down) Debug.Log("Trigger pressed");
+    else Debug.Log("Trigger released");
 });
 ```
 
+The Hand exposes the same kind of stream for the grip, thumb, A and B buttons.
+
 **Finger Values:**
 ```csharp
-// Get individual finger values
+// 0 is fully open, 1 is fully curled
 float indexCurl = hand[FingerName.Index];
 float thumbCurl = hand[FingerName.Thumb];
 
-// Check if finger is curled
-bool isIndexCurled = indexCurl > 0.5f;
-bool isThumbCurled = thumbCurl > 0.5f;
-
-// Get all finger values
+// All five fingers
 for (int i = 0; i < 5; i++)
 {
-    float curl = hand[i];
-    Debug.Log($"Finger {i}: {curl}");
+    Debug.Log($"Finger {i}: {hand[i]}");
 }
 ```
 
@@ -352,7 +330,7 @@ for (int i = 0; i < 5; i++)
 ### Configuration
 1. **Create Config First**: Always create and configure the Config asset before setting up the camera rig
 2. **Layer Management**: Use different layers for hands, interactables, and player to prevent unwanted collisions
-3. **Input System Choice**: Use InputSystem for new projects, InputManager for legacy compatibility
+3. **Input Type**: Use Controller Tracking unless the project needs tracked hands; use Both to support either without a rebuild
 
 ### Camera Rig Setup
 1. **Hand Pivots**: Position hand pivots where you want hands to appear relative to the camera
@@ -384,8 +362,8 @@ public class HandInteractionExample : MonoBehaviour
     private void Start()
     {
         // Subscribe to input events
-        leftHand.OnTriggerTriggerButtonStateChange.Subscribe(OnLeftTrigger);
-        rightHand.OnTriggerTriggerButtonStateChange.Subscribe(OnRightTrigger);
+        leftHand.OnTriggerButtonStateChange.Subscribe(OnLeftTrigger);
+        rightHand.OnTriggerButtonStateChange.Subscribe(OnRightTrigger);
         
         leftHand.OnGripButtonStateChange.Subscribe(OnLeftGrip);
         rightHand.OnGripButtonStateChange.Subscribe(OnRightGrip);
@@ -393,7 +371,7 @@ public class HandInteractionExample : MonoBehaviour
     
     private void OnLeftTrigger(VRButtonState state)
     {
-        if (state == VRButtonState.Pressed)
+        if (state == VRButtonState.Down)
         {
             Debug.Log("Left trigger pressed");
             // Handle left trigger logic
@@ -402,7 +380,7 @@ public class HandInteractionExample : MonoBehaviour
     
     private void OnRightTrigger(VRButtonState state)
     {
-        if (state == VRButtonState.Pressed)
+        if (state == VRButtonState.Down)
         {
             Debug.Log("Right trigger pressed");
             // Handle right trigger logic
@@ -411,7 +389,7 @@ public class HandInteractionExample : MonoBehaviour
     
     private void OnLeftGrip(VRButtonState state)
     {
-        if (state == VRButtonState.Pressed)
+        if (state == VRButtonState.Down)
         {
             Debug.Log("Left grip pressed");
             // Handle left grip logic
@@ -420,7 +398,7 @@ public class HandInteractionExample : MonoBehaviour
     
     private void OnRightGrip(VRButtonState state)
     {
-        if (state == VRButtonState.Pressed)
+        if (state == VRButtonState.Down)
         {
             Debug.Log("Right grip pressed");
             // Handle right grip logic
@@ -457,7 +435,7 @@ public class CustomHandBehavior : MonoBehaviour
     
     private void OnGripChanged(VRButtonState state)
     {
-        if (state == VRButtonState.Pressed)
+        if (state == VRButtonState.Down)
         {
             // Check finger curl when grip is pressed
             CheckFingerCurl();
@@ -483,7 +461,7 @@ public class CustomHandBehavior : MonoBehaviour
         // Clean up subscriptions
         if (hand != null)
         {
-            // Note: UniRx handles cleanup automatically in most cases
+            // Note: subscriptions added with AddTo(this) are disposed with the object
         }
     }
 }
@@ -540,7 +518,7 @@ public class PhysicsHandConfigurator : MonoBehaviour
 ### Common Issues
 
 1. **Hands not appearing**: Check that HandData is assigned in Config and hand prefabs exist
-2. **Input not working**: Verify InputManager is properly configured and InputActions are assigned
+2. **Input not working**: Check that the Config asset's Left and Right Hand Actions are assigned and that the Input Type matches your device
 3. **Physics hands unstable**: Reduce hand mass and increase damping values
 4. **Hands jittery**: Increase smoothing values and enable deadzones
 5. **Layer conflicts**: Ensure hands, interactables, and player are on different layers
@@ -549,7 +527,7 @@ public class PhysicsHandConfigurator : MonoBehaviour
 
 1. **Check Console**: Look for error messages about missing components or references
 2. **Verify References**: Ensure all required components and assets are assigned
-3. **Test Input**: Use debug keys when testing without VR hardware
+3. **Test Input**: Replay an interaction recording when testing without VR hardware
 4. **Monitor Performance**: Use Unity Profiler to identify performance bottlenecks
 5. **Layer Visualization**: Use Unity's Layer Collision Matrix to verify layer settings
 

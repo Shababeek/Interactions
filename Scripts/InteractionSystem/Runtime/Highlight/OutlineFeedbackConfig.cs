@@ -27,7 +27,9 @@ namespace Shababeek.Interactions
             [Tooltip("Master switch for this state. When off the outline stays hidden for this state.")]
             public bool enabled = true;
             public Color color = new Color(1f, 0.85f, 0.2f, 0.2f);
+            [Tooltip("Outline thickness.")]
             [Range(0f, 5f)] public float width = 0.1f;
+            [Tooltip("Which parts of the object are outlined: visible, hidden behind other objects, or both.")]
             public InteractionOutline.Mode mode = InteractionOutline.Mode.OutlineVisible;
         }
 
@@ -121,12 +123,18 @@ namespace Shababeek.Interactions
         /// <summary>Global kill switch for all outline feedback driven by this config.</summary>
         public bool FeedbackEnabled => feedbackEnabled;
 
+        /// <summary>Outline while hovered.</summary>
         public OutlineState Hover => hover;
+        /// <summary>Outline while held.</summary>
         public OutlineState Selected => selected;
+        /// <summary>Pulsing outline while idle.</summary>
         public OutlineState Hint => hint;
 
+        /// <summary>Smallest width of the idle pulse.</summary>
         public float HintMinWidth => hintMinWidth;
+        /// <summary>Largest width of the idle pulse.</summary>
         public float HintMaxWidth => hintMaxWidth;
+        /// <summary>Idle pulses per second.</summary>
         public float HintPulseSpeed => hintPulseSpeed;
 
         /// <summary>Resources path (without extension) of the project-wide root config asset.</summary>

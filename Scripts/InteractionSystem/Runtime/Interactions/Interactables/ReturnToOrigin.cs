@@ -1,5 +1,5 @@
 using System.Threading;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 
 namespace Shababeek.Interactions

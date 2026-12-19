@@ -1,5 +1,5 @@
 using TMPro;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 
 namespace Shababeek.Interactions.Feedback
@@ -48,10 +48,15 @@ namespace Shababeek.Interactions.Feedback
         [SerializeField] private Color inactiveColor = new(1f, 1f, 1f, 0.5f);
 
         // Sync tool settings — drawn by StepLabelHighlighterEditor.
+        [Tooltip("Whether syncing moves existing labels onto their steps or leaves them in place.")]
         [SerializeField] private LabelPositionMode positionMode = LabelPositionMode.KeepCurrent;
+        [Tooltip("Write the step number into each label when syncing.")]
         [SerializeField] private bool writeNumbers = true;
+        [Tooltip("Number written on the first label.")]
         [SerializeField] private int firstLabelNumber = 1;
+        [Tooltip("Distance of the labels from the dial centre, in metres. Not used by sliders.")]
         [SerializeField, Min(0f)] private float labelRadius = 0.15f;
+        [Tooltip("Offset added to every label position when syncing.")]
         [SerializeField] private Vector3 labelOffset;
 
         [Tooltip("Edit mode: highlight the source's current step on the labels.")]

@@ -3,7 +3,6 @@
 > **Quick Reference**
 > **Menu Path:** Assets > Create > Shababeek > Scriptable System > Variables
 > **Use For:** Storing and sharing data across scenes and components
-> **Requires:** UniRx package
 
 ---
 
@@ -19,7 +18,7 @@ The **Scriptable Variables System** provides reactive, asset-based data containe
 
 **Key Benefits:**
 - **Scene Independence:** Variables exist as assets, so data persists across scenes
-- **Reactive Updates:** Subscribe to changes with UniRx for automatic UI updates
+- **Reactive Updates:** Subscribe to changes for automatic UI updates
 - **Designer Friendly:** Non-programmers can create and tweak values in the Inspector
 - **Testable:** Easy to mock and test individual systems
 
@@ -214,7 +213,7 @@ public class ProgressBar : MonoBehaviour
 
 ## Subscribing to Changes
 
-Use UniRx to react to value changes:
+Subscribe to react to value changes (add `using Shababeek.ReactiveVars.Rx;`):
 
 ```csharp
 public class HealthUI : MonoBehaviour

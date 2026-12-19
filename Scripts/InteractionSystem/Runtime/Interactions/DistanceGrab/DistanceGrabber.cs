@@ -1,7 +1,7 @@
 using System;
 using Shababeek.Interactions.Core;
 using Shababeek.ReactiveVars;
-using UniRx;
+using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -105,9 +105,21 @@ namespace Shababeek.Interactions
         private void OnEnable()
         {
             _lastHandPosition = transform.position;
+            SubscribeToPrimeButton();
+        }
+
+        private void Start()
+        {
+            SubscribeToPrimeButton();
+        }
+
+        private void SubscribeToPrimeButton()
+        {
+            // The interactor fills in its Hand in Awake, which may run after this component's OnEnable.
+            if (_buttonSubscription != null || !_interactor.Hand) return;
             var observable = primeButton == XRButton.Grip
                 ? _interactor.Hand.OnGripButtonStateChange
-                : _interactor.Hand.OnTriggerTriggerButtonStateChange;
+                : _interactor.Hand.OnTriggerButtonStateChange;
             _buttonSubscription = observable?.Do(OnPrimeButton).Subscribe();
         }
 
@@ -311,6 +323,14 @@ namespace Shababeek.Interactions
             EndDistanceHover();
 
             var caught = _target;
+            var current = _interactor.CurrentInteractable;
+            if (current != null && current != caught)
+            {
+                // A hand that picked something else up during the flight keeps it; the catch is a miss.
+                if (current.IsSelected && current.CurrentInteractor == _interactor) return false;
+                _interactor.Release(current);
+            }
+
             _interactor.CurrentInteractable = caught;
             _interactor.Select();
 
