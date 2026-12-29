@@ -61,7 +61,7 @@ namespace Shababeek.Interactions
         [SerializeField] private float coolDownTime = .2f;
 
         [Tooltip("Name substring to identify the pressing collider.")]
-        [SerializeField] private string maskName = "";
+        [SerializeField] private string pressColliderNameFilter = "";
 
         [Tooltip(
             "Only accept a press from a collider that belongs to a Hand. Leave this off for a " +
@@ -250,7 +250,7 @@ namespace Shababeek.Interactions
         /// always did: whatever enters, presses. When on, the test walks up to the rig's hand
         /// root, which is the only reliable marker available — the finger colliders ship
         /// untagged, on layer 0, and every one of them is named "Capsule", so neither a layer
-        /// mask nor <see cref="maskName"/> can tell a fingertip from a filing cabinet.
+        /// mask nor <see cref="pressColliderNameFilter"/> can tell a fingertip from a filing cabinet.
         /// </remarks>
         private bool Accepts(Collider other)
         {
@@ -263,7 +263,7 @@ namespace Shababeek.Interactions
         private void OnTriggerEnter(Collider other)
         {
             if (!enabled || !_isActive) return;
-            if (maskName != "" && !other.gameObject.name.Contains(maskName)) return;
+            if (pressColliderNameFilter != "" && !other.gameObject.name.Contains(pressColliderNameFilter)) return;
             if (!Accepts(other)) return;
             if (_coolDownTimer < coolDownTime) return;
             if (isDown) return;

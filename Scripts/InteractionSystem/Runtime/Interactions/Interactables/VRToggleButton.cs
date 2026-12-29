@@ -41,7 +41,7 @@ namespace Shababeek.Interactions
         [SerializeField] private float coolDownTime = .4f;
 
         [Tooltip("Only filter colliders whose name contains this string. Leave empty to accept all.")]
-        [SerializeField] private string maskName = "tip";
+        [SerializeField] private string pressColliderNameFilter = "";
 
         [Header("Audio Feedback")]
         [Tooltip("AudioSource for button sounds. Auto-created if left empty.")]
@@ -152,7 +152,7 @@ namespace Shababeek.Interactions
         {
             if (!enabled) return;
             if (!active) return;
-            if (maskName != "" && !other.gameObject.name.Contains(maskName)) return;
+            if (pressColliderNameFilter != "" && !other.gameObject.name.Contains(pressColliderNameFilter)) return;
             if (_coolDownTimer < coolDownTime) return;
 
             _coolDownTimer = 0;
