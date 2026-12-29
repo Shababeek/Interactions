@@ -171,7 +171,7 @@ namespace Shababeek.Interactions
 
             if (audioSource != null)
             {
-                if (fireClip != null) audioSource.PlayOneShot(fireClip);
+                if (fireClip != null) audioSource.PlayOneShotTracked(fireClip);
                 else audioSource.Play();
             }
         }

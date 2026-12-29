@@ -292,7 +292,7 @@ namespace Shababeek.Interactions
         private void PlaySound(AudioClip clip)
         {
             if (audioSource == null || clip == null) return;
-            audioSource.PlayOneShot(clip, soundVolume);
+            audioSource.PlayOneShotTracked(clip, soundVolume);
         }
 
         private void SendHaptic(Collider other)

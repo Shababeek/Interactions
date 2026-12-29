@@ -144,7 +144,7 @@ namespace Shababeek.Interactions.Weapons
 
             if (audioSource != null)
             {
-                if (hitClip != null) audioSource.PlayOneShot(hitClip);
+                if (hitClip != null) audioSource.PlayOneShotTracked(hitClip);
                 else audioSource.Play();
             }
 
