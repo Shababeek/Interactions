@@ -167,7 +167,11 @@ namespace Shababeek.Interactions.Editors
 
             if (prefab.GetComponentInChildren<HandFingerRig>(true) == null)
                 Add(issues, ValidationSeverity.Warning,
-                    $"The {side} hand prefab '{prefab.name}' has no Hand Finger Rig. Auto-Fit and procedural grab poses need it.", prefab);
+                    $"The {side} hand prefab '{prefab.name}' has no Hand Finger Rig. Auto-Fit and procedural grab poses need it.", prefab,
+                    "Add Finger Rig", () =>
+                    {
+                        if (!HandFingerRigSetup.AddToPrefab(prefab, handData, out string message)) Debug.LogWarning($"[HandFingerRig] {prefab.name}: {message}", prefab);
+                    });
         }
 
         private static void CheckMissingScripts(List<ValidationIssue> issues)

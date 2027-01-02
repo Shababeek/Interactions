@@ -1,4 +1,5 @@
 using System;
+using Shababeek.Diagnostics;
 using Shababeek.ReactiveVars;
 using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
@@ -158,6 +159,7 @@ namespace Shababeek.Interactions
             _coolDownTimer = 0;
             isToggledOn = !isToggledOn;
 
+            ActivityMonitor.Report(ActivityKind.Button, this, isToggledOn ? "toggled on" : "toggled off");
             onToggled.Invoke();
 
             if (isToggledOn)
@@ -224,6 +226,7 @@ namespace Shababeek.Interactions
             if (isToggledOn == on) return;
 
             isToggledOn = on;
+            ActivityMonitor.Report(ActivityKind.Button, this, isToggledOn ? "toggled on" : "toggled off");
             onToggled.Invoke();
 
             if (isToggledOn)

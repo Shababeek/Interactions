@@ -18,13 +18,10 @@ namespace Shababeek.Interactions.Editors
         private SerializedProperty _inputTypeProp;
         private SerializedProperty _leftHandActionsProp;
         private SerializedProperty _rightHandActionsProp;
-        private SerializedProperty _oldInputSettingsProp;
         private SerializedProperty _feedbackSystemStyleSheetProp;
         private SerializedProperty _handMassProp;
         private SerializedProperty _linearDampingProp;
         private SerializedProperty _angularDampingProp;
-        private SerializedProperty _followerPresetProp;
-        private SerializedProperty _customFollowerSettingsProp;
 
         // Physics validation
         private bool _physicsLayersValid = true;
@@ -46,8 +43,6 @@ namespace Shababeek.Interactions.Editors
             _handMassProp = serializedObject.FindProperty("handMass");
             _linearDampingProp = serializedObject.FindProperty("linearDamping");
             _angularDampingProp = serializedObject.FindProperty("angularDamping");
-            _followerPresetProp = serializedObject.FindProperty("followerPreset");
-            _customFollowerSettingsProp = serializedObject.FindProperty("customFollowerSettings");
 
             // Validate physics layer matrix
             ValidatePhysicsLayerMatrix();
@@ -146,12 +141,10 @@ namespace Shababeek.Interactions.Editors
                 new GUIContent("Angular Damping", "Angular damping for hand physics"));
 
             EditorGUILayout.Space();
-            
-
-            EditorGUILayout.Space();
-
-            // Debug Section
-            DrawDebugSection();
+            EditorGUILayout.LabelField("Advanced", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("handDataVariable"), new GUIContent("Hand Data Variable"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("leftHandInputProvider"), new GUIContent("Left Input Override"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("rightHandInputProvider"), new GUIContent("Right Input Override"));
 
             serializedObject.ApplyModifiedProperties();
         }
@@ -174,30 +167,6 @@ namespace Shababeek.Interactions.Editors
                 EditorGUILayout.Space();
             }
         }
-
-        private string GetPropertyPath(string label)
-        {
-            // Map display labels to property paths
-            switch (label)
-            {
-                case "Left Trigger Axis": return "leftTriggerAxis";
-                case "Left Grip Axis": return "leftGripAxis";
-                case "Left Primary Button": return "leftPrimaryButton";
-                case "Left Secondary Button": return "leftSecondaryButton";
-                case "Left Grip Debug Key": return "leftGripDebugKey";
-                case "Left Trigger Debug Key": return "leftTriggerDebugKey";
-                case "Left Thumb Debug Key": return "leftThumbDebugKey";
-                case "Right Trigger Axis": return "rightTriggerAxis";
-                case "Right Grip Axis": return "rightGripAxis";
-                case "Right Primary Button": return "rightPrimaryButton";
-                case "Right Secondary Button": return "rightSecondaryButton";
-                case "Right Grip Debug Key": return "rightGripDebugKey";
-                case "Right Trigger Debug Key": return "rightTriggerDebugKey";
-                case "Right Thumb Debug Key": return "rightThumbDebugKey";
-                default: return "";
-            }
-        }
-
 
         private void ValidatePhysicsLayerMatrix()
         {
@@ -308,36 +277,7 @@ namespace Shababeek.Interactions.Editors
                 warningMessage += "• Interactable layer should be different from hand layers\n";
             }
 
-            if (hasWarnings)
-            {
-                EditorGUILayout.HelpBox("Configuration Issues:\n" + warningMessage, MessageType.Warning);
-            }
-            else
-            {
-                EditorGUILayout.HelpBox("Configuration is properly set up!", MessageType.Info);
-            }
+            if (hasWarnings) EditorGUILayout.HelpBox(warningMessage.TrimEnd(), MessageType.Warning);
         }
-
-        private void DrawDebugSection()
-        {
-            EditorGUILayout.LabelField("Current Configuration", EditorStyles.boldLabel);
-
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("Layer Information:", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField($"Left Hand: {EditorUtilities.GetLayerName(_leftHandLayerProp.intValue)}");
-            EditorGUILayout.LabelField($"Right Hand: {EditorUtilities.GetLayerName(_rightHandLayerProp.intValue)}");
-            EditorGUILayout.LabelField($"Interactable: {EditorUtilities.GetLayerName(_interactableLayerProp.intValue)}");
-            EditorGUILayout.LabelField($"Player: {EditorUtilities.GetLayerName(_playerLayerProp.intValue)}");
-            EditorGUILayout.EndVertical();
-
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("Physics Settings:", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField($"Hand Mass: {_handMassProp.floatValue}");
-            EditorGUILayout.LabelField($"Linear Damping: {_linearDampingProp.floatValue}");
-            EditorGUILayout.LabelField($"Angular Damping: {_angularDampingProp.floatValue}");
-            EditorGUILayout.EndVertical();
-        }
-        
-        
     }
 }

@@ -25,14 +25,16 @@ namespace Shababeek.Sequencing
         [Tooltip("Whether the timer is currently active.")]
         [ReadOnly][SerializeField] private bool active;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
+            base.OnEnable();
             if (startOnEnable) StartTimer();
         }
 
         protected override void OnStepStatusChanged(SequenceStatus status)
         {
-            if(status== SequenceStatus.Started)StartTimer();
+            if (status == SequenceStatus.Started) StartTimer();
+            else active = false;
         }
 
         /// <summary>

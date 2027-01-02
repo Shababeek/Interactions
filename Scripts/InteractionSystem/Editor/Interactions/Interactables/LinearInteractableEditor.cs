@@ -14,7 +14,7 @@ namespace Shababeek.Interactions.Editors
         private SerializedProperty _localEndProp;
         private SerializedProperty _currentNormalizedProp;
 
-        private bool _editRailRange;
+        private static bool _editRailRange;
 
         protected override void OnEnable()
         {
@@ -39,7 +39,7 @@ namespace Shababeek.Interactions.Editors
 
         protected override void DrawImportantSettings()
         {
-            DrawEditButton();
+            _editRailRange = LimitHandles.EditButton(_editRailRange, "Rail");
         }
 
         protected override void DrawCustomDebugInfo()
@@ -51,26 +51,6 @@ namespace Shababeek.Interactions.Editors
                     new GUIContent("Current Normalized", "Current handle position along the rail (0-1)."));
                 EditorGUI.EndDisabledGroup();
             }
-        }
-
-        private void DrawEditButton()
-        {
-            EditorGUILayout.Space();
-            var icon = EditorGUIUtility.IconContent(_editRailRange ? "d_EditCollider" : "EditCollider");
-            var iconButtonStyle = new GUIStyle(GUI.skin.button)
-            {
-                fixedWidth = 32,
-                fixedHeight = 24,
-                padding = new RectOffset(2, 2, 2, 2)
-            };
-
-            Color prevColor = GUI.color;
-            if (_editRailRange) GUI.color = Color.green;
-            if (GUILayout.Button(icon, iconButtonStyle))
-                _editRailRange = !_editRailRange;
-            GUI.color = prevColor;
-
-            EditorGUILayout.Space();
         }
 
         protected void DrawRailHandles()

@@ -10,7 +10,7 @@ namespace Shababeek.Interactions.Editors
     /// </summary>
     /// <remarks>
     /// The preview only runs in edit mode. Scrubbing moves the button transform, so the editor
-    /// restores it to the normal position when the inspector is closed or the preview is released,
+    /// puts it back where it was when the inspector is closed or the preview is released,
     /// leaving no stray transform override behind. In play mode the slider becomes a read-only
     /// readout of the live press amount.
     /// </remarks>
@@ -26,6 +26,7 @@ namespace Shababeek.Interactions.Editors
 
         private float _preview;
         private bool _previewing;
+        private Vector3 _restPosition;
 
         public override bool RequiresConstantRepaint() => Application.isPlaying;
 
@@ -123,12 +124,15 @@ namespace Shababeek.Interactions.Editors
             serializedObject.ApplyModifiedProperties();
             EditorUtility.SetDirty(_button);
             _preview = target == _pressedPositionProp ? 1f : 0f;
+            // The cap was moved here to capture the position, and it belongs back at the normal one afterwards.
             _previewing = true;
+            _restPosition = _normalPositionProp.vector3Value;
         }
 
         private void ApplyPreview(Transform visual, float value)
         {
             _preview = Mathf.Clamp01(value);
+            if (!_previewing) _restPosition = visual.localPosition;
             _previewing = true;
             Undo.RecordObject(visual, PreviewUndoName);
             visual.localPosition = Vector3.Lerp(
@@ -147,7 +151,7 @@ namespace Shababeek.Interactions.Editors
             if (visual == null) return;
 
             Undo.RecordObject(visual, PreviewUndoName);
-            visual.localPosition = _normalPositionProp.vector3Value;
+            visual.localPosition = _restPosition;
         }
 
         private Transform ResolveButtonTransform()

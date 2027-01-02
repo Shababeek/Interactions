@@ -1,4 +1,5 @@
 using System;
+using Shababeek.Diagnostics;
 using Shababeek.ReactiveVars;
 using UnityEngine;
 using Shababeek.Interactions.Core;
@@ -240,6 +241,7 @@ namespace Shababeek.Interactions
                 isUsing = false;
                 DeSelected();
                 isSelected = false;
+                ReportActivity("released");
                 onDeselected.Invoke(currentInteractor);
                 if (layerBehavior == LayerBehavior.MatchHand)
                     RestoreLayers();
@@ -247,6 +249,7 @@ namespace Shababeek.Interactions
             else if (currentState == InteractionState.Hovering)
             {
                 EndHover();
+                ReportActivity("hover ended");
                 onHoverEnd.Invoke(currentInteractor);
             }
 
@@ -261,6 +264,7 @@ namespace Shababeek.Interactions
                 isUsing = false;
                 DeSelected();
                 isSelected = false;
+                ReportActivity("released");
                 onDeselected.Invoke(currentInteractor);
                 if (layerBehavior == LayerBehavior.MatchHand)
                     RestoreLayers();
@@ -268,6 +272,7 @@ namespace Shababeek.Interactions
 
             currentState = InteractionState.Hovering;
             StartHover();
+            ReportActivity("hovered");
             onHoverStart.Invoke(currentInteractor);
         }
 
@@ -303,6 +308,7 @@ namespace Shababeek.Interactions
             isSelected = true;
             try
             {
+                ReportActivity("grabbed");
                 onSelected.Invoke(currentInteractor);
 
                 // A new selection cancels any restore still pending from the previous release.
@@ -335,6 +341,14 @@ namespace Shababeek.Interactions
             }
 
             currentState = InteractionState.Selected;
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        private void ReportActivity(string what)
+        {
+            if (!ActivityMonitor.IsRecording) return;
+            string hand = currentInteractor ? $" by {currentInteractor.HandIdentifier}" : string.Empty;
+            ActivityMonitor.Report(ActivityKind.Interactable, this, what + hand);
         }
 
         private void SettleAbortedSelection()
@@ -471,6 +485,7 @@ namespace Shababeek.Interactions
             if (this.currentState == InteractionState.Selected && CanBeUsed)
             {
                 isUsing = true;
+                ReportActivity("use started");
                 onUseStarted.Invoke(currentInteractor);
                 UseStarted();
             }
@@ -486,6 +501,7 @@ namespace Shababeek.Interactions
             if (this.currentState == InteractionState.Selected)
             {
                 isUsing = false;
+                ReportActivity("use ended");
                 onUseEnded.Invoke(currentInteractor);
                 UseEnded();
             }

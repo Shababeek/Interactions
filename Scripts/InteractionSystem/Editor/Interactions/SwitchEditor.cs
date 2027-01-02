@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEditor;
-using Shababeek.Interactions;
 
 namespace Shababeek.Interactions.Editors
 {
@@ -50,32 +49,18 @@ namespace Shababeek.Interactions.Editors
         {
             serializedObject.Update();
 
-            EditorGUILayout.HelpBox(
-                "Two-state switch. The side a finger approaches from decides on vs off. " +
-                "Use the edit button to drag the on/off angles in the scene view.",
-                MessageType.Info);
-
-            DrawEditButton();
+            EditorGUILayout.LabelField("A switch with two states. The side a finger comes from decides whether it turns on or off.", EditorStyles.wordWrappedMiniLabel);
+            _editAngles = LimitHandles.EditButton(_editAngles, "Angles");
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Switch Configuration", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(_switchBody);
 
-            EditorGUILayout.BeginHorizontal();
             EditorGUILayout.PropertyField(_rotationAxis, new GUIContent("Rotation Axis", "The axis around which the switch rotates"));
             EditorGUILayout.PropertyField(_detectionAxis, new GUIContent("Detection Axis", "The axis used to detect which side the hand approaches from"));
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
             EditorGUILayout.PropertyField(_onAngle, new GUIContent("On Angle (°)", "Rotation angle for the on position"));
             EditorGUILayout.PropertyField(_offAngle, new GUIContent("Off Angle (°)", "Rotation angle for the off position"));
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
             EditorGUILayout.PropertyField(_rotateSpeed, new GUIContent("Rotate Speed", "Speed of the rotation animation"));
             EditorGUILayout.PropertyField(_angleThreshold, new GUIContent("Angle Threshold (°)", "Minimum approach angle before the switch flips"));
-            EditorGUILayout.EndHorizontal();
-
             EditorGUILayout.PropertyField(_startOn, new GUIContent("Start On", "State the switch starts in when the scene loads"));
 
             EditorGUILayout.Space();
@@ -108,25 +93,10 @@ namespace Shababeek.Interactions.Editors
             serializedObject.ApplyModifiedProperties();
         }
 
-        private void DrawEditButton()
-        {
-            var icon = EditorGUIUtility.IconContent(_editAngles ? "d_EditCollider" : "EditCollider");
-            var style = new GUIStyle(GUI.skin.button)
-            {
-                fixedWidth = 32,
-                fixedHeight = 24,
-                padding = new RectOffset(2, 2, 2, 2)
-            };
-
-            var prevColor = GUI.color;
-            if (_editAngles) GUI.color = Color.green;
-            if (GUILayout.Button(icon, style)) _editAngles = !_editAngles;
-            GUI.color = prevColor;
-        }
-
         private void OnSceneGUI()
         {
             if (_switch == null || _switch.SwitchBody == null) return;
+            serializedObject.Update();
 
             var body = _switch.SwitchBody;
             var position = body.position;
@@ -150,8 +120,6 @@ namespace Shababeek.Interactions.Editors
             Handles.Label(offPos + offDir * 0.1f, $"OFF ({offA:F1}°)");
 
             if (!_editAngles) return;
-
-            Undo.RecordObject(_switch, "Edit Switch Angles");
 
             EditorGUI.BeginChangeCheck();
             var newOn = Handles.FreeMoveHandle(onPos, HandleUtility.GetHandleSize(onPos) * 0.08f, Vector3.zero, Handles.DotHandleCap);

@@ -1,52 +1,37 @@
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace Shababeek.Interactions.Editors
 {
+    /// <summary>Shared Inspector of interactables whose part moves along a fixed path.</summary>
     [CustomEditor(typeof(ConstrainedInteractableBase))]
     public abstract class ConstrainedInteractableEditor : InteractableBaseEditor
     {
-        private SerializedProperty _interactableObjectProp;
-        private SerializedProperty _returnSpeedProp;
-        private SerializedProperty _returnWhenDeselectedProb;
+        private SerializedProperty _part;
+        private SerializedProperty _returns;
+        private SerializedProperty _returnSpeed;
 
         protected override void OnEnable()
         {
             base.OnEnable();
-            _interactableObjectProp = base.serializedObject.FindProperty("interactableObject");
-            
-            _returnSpeedProp = base.serializedObject.FindProperty("returnSpeed");
-            _returnWhenDeselectedProb = base.serializedObject.FindProperty("returnWhenDeselected");
-
-        }
-        
-        
-
-        private void DrawNonUniformScaleWarning()
-        {
-            var targetTransform = ((Component)target).transform;
-            var scale = targetTransform.localScale;
-            if (!Mathf.Approximately(scale.x, scale.y) || !Mathf.Approximately(scale.y, scale.z))
-            {
-                EditorGUILayout.HelpBox(
-                    "Non-uniform scale detected. Constrained interactables require uniform scaling " +
-                    "(e.g. 2,2,2 not 2,1,3) for correct hand positioning and visuals. " +
-                    "Apply non-uniform proportions to child meshes instead.",
-                    MessageType.Warning);
-            }
+            _part = serializedObject.FindProperty("interactableObject");
+            _returns = serializedObject.FindProperty("returnWhenDeselected");
+            _returnSpeed = serializedObject.FindProperty("returnSpeed");
         }
 
         protected override void DrawCustomProperties()
         {
-            DrawNonUniformScaleWarning();
+            var scale = ((Component)target).transform.localScale;
+            if (!Mathf.Approximately(scale.x, scale.y) || !Mathf.Approximately(scale.y, scale.z))
+                EditorGUILayout.HelpBox("This object is scaled unevenly, which skews the hand and the movement. Use one number for all three axes here, and stretch the mesh inside it instead.", MessageType.Warning);
 
-            if (_interactableObjectProp != null)
-                EditorGUILayout.PropertyField(_interactableObjectProp, new GUIContent("Interactable Object", "The object that will be moved by the drawer"));
-            if (_returnWhenDeselectedProb != null)
-                EditorGUILayout.PropertyField(_returnWhenDeselectedProb, new GUIContent("Return To Original", "Whether the drawer returns to its original position when released"));
-            if (_returnSpeedProp != null && _returnWhenDeselectedProb is { boolValue: true })
-                EditorGUILayout.PropertyField(_returnSpeedProp, new GUIContent("Return Speed", "Speed of return animation"));
+            EditorGUILayout.PropertyField(_part, new GUIContent("Moving Part", "The piece that moves, such as the arm of a lever and not the whole lever."));
+            if (!_part.hasMultipleDifferentValues && !_part.objectReferenceValue) EditorGUILayout.HelpBox("Nothing moves until a part is assigned.", MessageType.Warning);
+            if (!ReturnsAlways) EditorGUILayout.PropertyField(_returns, new GUIContent("Return When Let Go", "Goes back to where it started when the hand lets go."));
+            if (ReturnsAlways || _returns.boolValue) EditorGUILayout.PropertyField(_returnSpeed, new GUIContent(ReturnsAlways ? "Snap Speed" : "Return Speed", "How fast it moves when let go."));
         }
+
+        /// <summary>True when letting go always moves the part, whatever the setting says.</summary>
+        protected virtual bool ReturnsAlways => false;
     }
 }

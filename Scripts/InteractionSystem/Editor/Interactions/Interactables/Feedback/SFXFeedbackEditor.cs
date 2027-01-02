@@ -316,9 +316,9 @@ namespace Shababeek.Interactions.Editors
         {
             if (clip == null || _audioSource == null) return;
             
-            _audioSource.clip = clip;
-            _audioSource.volume = volume;
-            _audioSource.Play();
+            // One shot, because setting the source's own clip and volume would change the scene.
+            _audioSource.Stop();
+            _audioSource.PlayOneShot(clip, volume);
         }
         
         private void StopPreview()

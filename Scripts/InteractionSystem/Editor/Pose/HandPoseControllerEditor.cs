@@ -1,129 +1,71 @@
-﻿using Shababeek.Interactions.Animations;
+using Shababeek.Interactions.Animations;
 using Shababeek.Interactions.Core;
 using UnityEditor;
 using UnityEngine;
+
 namespace Shababeek.Interactions.Editors
 {
+    /// <summary>Inspector of a hand: pick a pose, try the fingers, and open the Pose Studio.</summary>
     [CustomEditor(typeof(HandPoseController))]
     public class HandAnimationControllerEditor : Editor
     {
-        HandPoseController controller;
-        void OnEnable()
-        {
-            controller = (HandPoseController)target;
-            if (controller.HandData)
-            {
-                controller.Initialize();
-            }
-            EditorApplication.update += Update;
-        }
-        void OnDisable()
-        {
-            EditorApplication.update -= Update;
-        }
-        void Update()
-        {
-            if (!EditorApplication.isPlaying)
-            {
-                if (controller.Graph.IsValid())
-                {
+        private HandPoseController _hand;
 
-                    controller.UpdateGraphVariables();
-                }
-                else if (controller.HandData)
-                {
-                    controller.Initialize();
-                }
-
-            }
+        private void OnEnable()
+        {
+            _hand = (HandPoseController)target;
+            if (_hand.HandData && !EditorUtility.IsPersistent(_hand)) _hand.Initialize();
+            EditorApplication.update += EvaluateInEditMode;
         }
+
+        private void OnDisable() => EditorApplication.update -= EvaluateInEditMode;
+
+        private void EvaluateInEditMode()
+        {
+            if (Application.isPlaying || !_hand || !_hand.HandData || EditorUtility.IsPersistent(_hand)) return;
+            if (_hand.Graph.IsValid()) _hand.UpdateGraphVariables();
+            else _hand.Initialize();
+        }
+
         public override void OnInspectorGUI()
         {
-            DrawDefaultInspector();
-            DisplayHandEditor(serializedObject);
-            serializedObject.ApplyModifiedProperties();
-
-        }
-
-        private void DisplayHandEditor(SerializedObject serializedObject)
-        {
-
+            serializedObject.Update();
             EditorGUI.BeginChangeCheck();
             EditorGUILayout.PropertyField(serializedObject.FindProperty("handData"));
-            serializedObject.ApplyModifiedProperties();
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("hand"));
             if (EditorGUI.EndChangeCheck())
             {
-                controller.Initialize();
+                serializedObject.ApplyModifiedProperties();
+                if (_hand.HandData && !EditorUtility.IsPersistent(_hand)) _hand.Initialize();
             }
-            if (!controller.HandData)
+
+            if (!_hand.HandData)
             {
-                EditorGUILayout.LabelField("Please select a handData object or create one");
+                EditorGUILayout.HelpBox("Assign a Hand Data asset. It holds the hand's poses.", MessageType.Warning);
+                serializedObject.ApplyModifiedProperties();
                 return;
             }
-            DrawCurrentPoseEditor(serializedObject);
-            if (!IsStaticPose())
-            {
-                DrawFingerEditor(serializedObject);
-            }
-        }
-        private bool IsStaticPose()
-        {
-            var currentPose = controller.Poses[controller.CurrentPoseIndex];
-            var isStatic = currentPose.GetType() == typeof(StaticPose);
-            return isStatic;
-        }
-        private void DrawCurrentPoseEditor(SerializedObject serializedObject)
-        {
-            var currentPose = serializedObject.FindProperty("currentPoseIndex");
-            var poses = controller.Poses;
-            string[] list = new string[poses.Count];
-            for (int i = 0; i < list.Length; i++)
-            {
 
-                list[i] = poses[i].Name;
-            }
-            controller.CurrentPoseIndex =
-                EditorGUILayout.Popup(new GUIContent("pose"), currentPose.intValue, list);
+            DrawPose();
+            serializedObject.ApplyModifiedProperties();
+
+            EditorGUILayout.Space();
+            if (GUILayout.Button("Open Pose Studio")) HandPoseStudioWindow.Open(_hand.HandData, _hand.CurrentPoseIndex, _hand.Hand);
+            if (!_hand.GetComponentInChildren<HandFingerRig>(true))
+                EditorGUILayout.HelpBox("This hand has no Hand Finger Rig, so Fit Fingers cannot work with it. Use Shababeek > Add Finger Rigs To All Hands.", MessageType.Info);
         }
-        private static void DrawFingerEditor(SerializedObject serializedObject)
+
+        private void DrawPose()
         {
+            EditorGUILayout.Space();
+            var pose = serializedObject.FindProperty("currentPoseIndex");
+            string[] names = HandPoseAssets.NamesOf(_hand.HandData);
+            pose.intValue = EditorGUILayout.Popup("Pose", Mathf.Clamp(pose.intValue, 0, Mathf.Max(0, names.Length - 1)), names);
+            if (names.Length == 0 || _hand.HandData.Poses[pose.intValue].Type == PoseData.PoseType.Static) return;
+
             var fingers = serializedObject.FindProperty("fingers");
-            for (int i = 0; i < fingers.arraySize; i++)
-            {
-                var fingerWeight = fingers.GetArrayElementAtIndex(i);
-                EditorGUILayout.PropertyField(fingerWeight, new GUIContent(((FingerName)i).ToString()));
-            }
-        }
-        Vector3 last = Vector3.one * 10000;
-        protected virtual void OnSceneGUI()
-        {
-            EditorGUI.BeginChangeCheck();
-            var fingerPositions = controller.GetComponentsInChildren<FingerVisualizer>();
-            foreach (var finger in fingerPositions)
-            {
-                var position = finger.transform.position;
-                var rotation = controller.transform.rotation;
-                var value = Mathf.Max( controller[finger.finger],0.0001f);
-                value= DoFingerHandle(position, rotation,value);
-                if (value < 0.0002)
-                {
-                    value = 0;
-                }
-                value = Mathf.Clamp01(value);
-                controller[finger.finger] = value;
-            }
-            EditorGUI.EndChangeCheck();
-        }
-
-        private float DoFingerHandle(Vector3 position, Quaternion rotation,float value=1)
-        {
-            Handles.color = Color.green*.7f;
-            var result = Handles.ScaleSlider(value, position, controller.transform.right, rotation, .05f, 2f);
-            while(Mathf.Abs(result-value)>.00001 && Mathf.Abs(result - value) < .07)
-            {
-                value = (value) * 10;
-            }
-            return result;
+            for (int f = 0; f < fingers.arraySize; f++)
+                EditorGUILayout.Slider(fingers.GetArrayElementAtIndex(f), 0f, 1f, ((FingerName)f).ToString());
         }
     }
 }

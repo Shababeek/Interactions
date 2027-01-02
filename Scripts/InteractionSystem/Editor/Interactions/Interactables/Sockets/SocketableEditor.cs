@@ -49,13 +49,10 @@ namespace Shababeek.Interactions.Editors
         {
             serializedObject.Update();
             
-            // Validation and Help (moved to beginning)
-            EditorGUILayout.Space();
-
             EditorGUILayout.LabelField("Basic Settings", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(shouldReturnToParentProp,
-                new GUIContent("Return to Parent",
-                    "If true, the object will return to its original position when unsocketed"));
+                new GUIContent("Return To Last Socket",
+                    "When let go away from a socket, it goes back to the last one it was in"));
             if (shouldReturnToParentProp.boolValue)
             {
                 EditorGUI.indentLevel++;
@@ -113,61 +110,24 @@ namespace Shababeek.Interactions.Editors
 
         private void DrawDebugSection()
         {
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Debug & Testing", EditorStyles.boldLabel);
-
+            if (!Application.isPlaying) return;
             EditorGUILayout.BeginHorizontal();
-
-            if (GUILayout.Button("Force Return", GUILayout.Height(25)))
-            {
-                // Force the object to return to its original position
-                if (Application.isPlaying)
-                {
-                    socketable.ForceReturn();
-                    Debug.Log($"Forced immediate return for {socketable.name}");
-                }
-                else
-                {
-                    Debug.Log("Force Return can only be used in Play mode");
-                }
-            }
-            
-            if (GUILayout.Button("Smooth Return", GUILayout.Height(25)))
-            {
-                // Force smooth return to original position
-                if (Application.isPlaying)
-                {
-                    socketable.ForceReturnWithTween();
-                    Debug.Log($"Forced smooth return for {socketable.name}");
-                }
-                else
-                {
-                    Debug.Log("Smooth Return can only be used in Play mode");
-                }
-            }
-            
-
+            if (GUILayout.Button(new GUIContent("Return", "Puts it back in its last socket at once."))) socketable.ForceReturn();
+            if (GUILayout.Button(new GUIContent("Return Smoothly", "Moves it back to its last socket."))) socketable.ForceReturnWithTween();
             EditorGUILayout.EndHorizontal();
+            if (socketable.IsReturning) EditorGUILayout.LabelField("Returning", EditorStyles.miniLabel);
+        }
 
-            if (socketable.IsSocketed)
-            {
-                EditorGUILayout.HelpBox(
-                    $"Currently socketed to: {(socketable.CurrentSocket != null ? socketable.CurrentSocket.name : "Unknown")}",
-                    MessageType.Info);
-            }
-            else
-            {
-                EditorGUILayout.HelpBox("Not currently socketed", MessageType.Info);
-            }
-
-            if (Application.isPlaying)
-            {
-                var socketableComponent = socketable.GetComponent<Socketable>();
-                if (socketableComponent != null && socketableComponent.IsReturning)
-                {
-                    EditorGUILayout.HelpBox("Currently returning to original position...", MessageType.Warning);
-                }
-            }
+        private void OnSceneGUI()
+        {
+            var center = socketable.transform.TransformPoint(detectionOffsetProp.vector3Value);
+            Handles.color = new Color(0.3f, 0.9f, 1f);
+            EditorGUI.BeginChangeCheck();
+            float radius = Handles.RadiusHandle(Quaternion.identity, center, detectionRadiusProp.floatValue);
+            if (!EditorGUI.EndChangeCheck()) return;
+            serializedObject.Update();
+            detectionRadiusProp.floatValue = Mathf.Max(0.01f, radius);
+            serializedObject.ApplyModifiedProperties();
         }
     }
 }

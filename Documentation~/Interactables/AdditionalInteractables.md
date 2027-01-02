@@ -29,7 +29,7 @@ A **Door** swings around one axis between a closed and an open limit, like a [Le
 | **On Moved** | Fired while swinging, with 0 (closed) to 1 (open). |
 | **On Unlocked / On Locked** | Fired when the latch releases or engages. |
 
-The Inspector has **Simulate Closed** and **Simulate Open** buttons to preview the limits without entering Play mode.
+Under **Preview**, **Closed**, **Open** and the slider pose the door without entering Play mode. **Rest** puts it back. In the Scene view, drag the hinge to the edge of the door, and drag the yellow needle to swing it.
 
 ### Door Handle — Inspector
 

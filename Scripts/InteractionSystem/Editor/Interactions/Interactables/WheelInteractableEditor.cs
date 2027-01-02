@@ -25,17 +25,10 @@ namespace Shababeek.Interactions.Editors
             _normalizedValueProp = serializedObject.FindProperty("normalizedValue");
         }
 
-        protected override void DrawCustomHeader()
-        {
-            EditorGUILayout.HelpBox(
-                "Wheel interactable for steering wheels and similar continuous rotators.\n" +
-                "Returns to zero on release.",
-                MessageType.Info);
-        }
+        protected override string Summary => "A wheel that can be turned several times each way, such as a steering wheel or a valve.";
 
         protected override void DrawCustomProperties()
         {
-            EditorGUILayout.LabelField("Wheel Settings", EditorStyles.boldLabel);
             base.DrawCustomProperties();
 
             EditorGUILayout.Space();
@@ -52,7 +45,6 @@ namespace Shababeek.Interactions.Editors
 
         protected override void DrawCustomEvents()
         {
-            EditorGUILayout.LabelField("Events", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(_onAngleChangedProp,
                 new GUIContent("On Angle Changed", "Fires with current angle in degrees"));
             EditorGUILayout.PropertyField(_onNormalizedChangedProp,
@@ -61,7 +53,6 @@ namespace Shababeek.Interactions.Editors
 
         protected override void DrawCustomDebugInfo()
         {
-            EditorGUILayout.LabelField("Debug", EditorStyles.boldLabel);
             base.DrawCustomDebugInfo();
 
             EditorGUI.BeginDisabledGroup(true);

@@ -75,6 +75,7 @@ Components you add to objects to make them interactive.
 | **[Interaction zones](Core/InteractionZones.md)** | Scene view guide to where the player can reach |
 | **[Setup Validator](Core/SetupValidator.md)** | Finds missing layers, colliders and references in the project and scene |
 | **[PoseConstrainer](PoseSystem/PoseConstrainer.md)** | Hand poses and grab points on an object |
+| **[Hand Pose Studio](PoseSystem/HandPoseStudio.md)** | Make your own hand poses |
 | **[Animations and poses](PoseSystem/AnimationsUserManual.md)** | Hand Data, poses and the pose controller |
 | **[Pose migration guide](PoseSystem/MuscleBasedMigration.md)** | Moving to muscle-based poses |
 
@@ -85,6 +86,7 @@ Components you add to objects to make them interactive.
 | System | Description | Document |
 |--------|-------------|----------|
 | **Feedback System** | Haptic, audio, material, scale, particle and event feedback | **[Feedback System](Systems/FeedbackSystem.md)** |
+| **Agent Tools** | Build interactables, poses and sequences and play the scene from text, for AI agents and editor scripts | **[Agent Tools](Systems/AgentTools.md)** |
 | **Haptic Patterns** | Reusable vibration assets | **[Haptics](Systems/Haptics.md)** |
 | **Outline Highlight** | Hover, selection and grab-hint outlines | **[Outline Highlight](Systems/OutlineHighlight.md)** |
 | **Socket System** | Snapping objects into holders | **[Sockets](SocketSystem/SocketSystem.md)** |
@@ -100,6 +102,7 @@ The Interaction System uses the **com.shababeek.reactivevars** package for varia
 | Document | Description |
 |----------|-------------|
 | **[Interaction Drivers](ScriptableSystem/Drivers.md)** | Write interactable and socket state to variables and events |
+| **[Scenario Files](Systems/ScenarioFiles.md)** | Write a sequence as text and build it |
 | **[Interaction Sequences](Systems/SequencingSystem.md)** | Tutorial steps that wait for grabs, levers, sockets |
 | **[Sequencing core](Systems/SequencingCoreUserManual.md)** | Sequence assets and their editor |
 | **[Scriptable Variables](ScriptableSystem/ScriptableVariables.md)** | Variable asset types |

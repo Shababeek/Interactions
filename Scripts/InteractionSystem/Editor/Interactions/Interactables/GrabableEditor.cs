@@ -20,18 +20,10 @@ namespace Shababeek.Interactions.Editors
             _throwableProp = serializedObject.FindProperty("throwable");
         }
 
-        protected override void DrawCustomHeader()
-        {
-            EditorGUILayout.HelpBox(
-                "Component that enables objects to be grabbed and held by VR hands. Manages the grab process, hand positioning, and smooth transitions between grab states. Optionally tracks throw velocity on release when a Rigidbody is present.",
-                MessageType.Info
-            );
-        }
+        protected override string Summary => "An object the hand can pick up, carry and throw.";
 
         protected override void DrawCustomProperties()
         {
-            EditorGUILayout.LabelField("Grabable Settings", EditorStyles.boldLabel);
-
             if (_tweenerProp != null)
                 EditorGUILayout.PropertyField(_tweenerProp,
                     new GUIContent("Tweener", "The tweener component used for smooth grab animations."));

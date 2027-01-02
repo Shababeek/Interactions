@@ -20,17 +20,10 @@ namespace Shababeek.Interactions.Editors
             _onClosedProp = serializedObject.FindProperty("onClosed");
         }
 
-        protected override void DrawCustomHeader()
-        {
-            EditorGUILayout.HelpBox(
-                "Drawer interactable. Drops the handle into the rail between Local Start and Local End.\n" +
-                "Pose constraints are configured on the Pose Constrainer component.",
-                MessageType.Info);
-        }
+        protected override string Summary => "A part that slides between two points and stays where it is left, such as a drawer.";
 
         protected override void DrawCustomEvents()
         {
-            EditorGUILayout.LabelField("Drawer Events", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(_onMovedProp);
             EditorGUILayout.PropertyField(_onOpenedProp);
             EditorGUILayout.PropertyField(_onClosedProp);

@@ -1,4 +1,5 @@
 using System;
+using Shababeek.Diagnostics;
 using Shababeek.Interactions.Core;
 using Shababeek.ReactiveVars;
 using TMPro;
@@ -268,6 +269,7 @@ namespace Shababeek.Interactions
             if (_coolDownTimer < coolDownTime) return;
             if (isDown) return;
             _coolDownTimer = 0;
+            ActivityMonitor.Report(ActivityKind.Button, this, "pressed");
             onButtonDown.Invoke();
             isDown = true;
             PlaySound(pressSound);
@@ -283,6 +285,7 @@ namespace Shababeek.Interactions
             // legitimate finger is still holding down.
             if (!Accepts(other)) return;
 
+            ActivityMonitor.Report(ActivityKind.Button, this, "clicked");
             onButtonUp.Invoke();
             onClick.Invoke();
             isDown = false;

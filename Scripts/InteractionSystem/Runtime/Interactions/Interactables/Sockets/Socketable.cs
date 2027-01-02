@@ -1,4 +1,5 @@
 using System;
+using Shababeek.Diagnostics;
 using Shababeek.ReactiveVars;
 using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
@@ -101,6 +102,7 @@ namespace Shababeek.Interactions
             {
                 bool wasSocketed = isSocketed;
                 isSocketed = value;
+                if (wasSocketed != value) ActivityMonitor.Report(ActivityKind.Socket, this, value ? $"socketed in {(socket ? socket.name : "?")}" : "left its socket");
                 if (wasSocketed && !value) _unsocketed.OnNext(Unit.Default);
             }
         }

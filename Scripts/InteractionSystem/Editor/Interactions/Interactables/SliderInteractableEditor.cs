@@ -11,10 +11,6 @@ namespace Shababeek.Interactions.Editors
         private SliderInteractable _slider;
         private SerializedProperty _numberOfStepsProp;
         private SerializedProperty _startingStepProp;
-        private SerializedProperty _hapticOnStepProp;
-        private SerializedProperty _hapticAmplitudeProp;
-        private SerializedProperty _hapticDurationProp;
-        private SerializedProperty _hapticPatternProp;
         private SerializedProperty _onStepChangedProp;
         private SerializedProperty _onStepConfirmedProp;
         private SerializedProperty _onMovedProp;
@@ -27,22 +23,13 @@ namespace Shababeek.Interactions.Editors
 
             _numberOfStepsProp = serializedObject.FindProperty("numberOfSteps");
             _startingStepProp = serializedObject.FindProperty("startingStep");
-            _hapticOnStepProp = serializedObject.FindProperty("hapticOnStep");
-            _hapticAmplitudeProp = serializedObject.FindProperty("hapticAmplitude");
-            _hapticDurationProp = serializedObject.FindProperty("hapticDuration");
-            _hapticPatternProp = serializedObject.FindProperty("hapticPattern");
             _onStepChangedProp = serializedObject.FindProperty("onStepChanged");
             _onStepConfirmedProp = serializedObject.FindProperty("onStepConfirmed");
             _onMovedProp = serializedObject.FindProperty("onMoved");
             _currentStepProp = serializedObject.FindProperty("currentStep");
         }
 
-        protected override void DrawCustomHeader()
-        {
-            EditorGUILayout.HelpBox(
-                "Linear slider with discrete steps. Snaps to the nearest step on release.",
-                MessageType.Info);
-        }
+        protected override string Summary => "A handle that slides along a rail and snaps to the nearest step when let go.";
 
         protected override void DrawCustomProperties()
         {
@@ -60,22 +47,13 @@ namespace Shababeek.Interactions.Editors
             EditorGUILayout.FloatField("Distance Per Step", distancePerStep);
             EditorGUI.EndDisabledGroup();
 
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Haptics", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(_hapticOnStepProp, new GUIContent("Haptic On Step"));
-            if (_hapticOnStepProp.boolValue)
-            {
-                EditorGUILayout.PropertyField(_hapticPatternProp, new GUIContent("Pattern (optional)"));
-                EditorGUI.BeginDisabledGroup(_hapticPatternProp.objectReferenceValue != null);
-                EditorGUILayout.PropertyField(_hapticAmplitudeProp, new GUIContent("Amplitude"));
-                EditorGUILayout.PropertyField(_hapticDurationProp, new GUIContent("Duration (s)"));
-                EditorGUI.EndDisabledGroup();
-            }
+            DrawStepHaptics();
         }
+
+        protected override bool ReturnsAlways => true;
 
         protected override void DrawCustomEvents()
         {
-            EditorGUILayout.LabelField("Slider Events", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(_onStepChangedProp,
                 new GUIContent("On Step Changed", "Fires with new step index when the step changes"));
             EditorGUILayout.PropertyField(_onStepConfirmedProp,
@@ -86,7 +64,6 @@ namespace Shababeek.Interactions.Editors
 
         protected override void DrawCustomDebugInfo()
         {
-            EditorGUILayout.LabelField("Debug", EditorStyles.boldLabel);
             base.DrawCustomDebugInfo();
 
             EditorGUI.BeginDisabledGroup(true);

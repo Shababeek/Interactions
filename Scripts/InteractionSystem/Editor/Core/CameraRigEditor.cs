@@ -53,12 +53,6 @@ namespace Shababeek.Interactions.Editors
         {
             serializedObject.Update();
 
-            if (eyelidEffectProp == null || eyelidTransitionDurationProp == null)
-            {
-                eyelidEffectProp = serializedObject.FindProperty("eyelidEffect");
-                eyelidTransitionDurationProp = serializedObject.FindProperty("eyelidTransitionDuration");
-            }
-            
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Camera Rig Configuration", EditorStyles.boldLabel);
             EditorGUILayout.Space();
@@ -117,36 +111,17 @@ namespace Shababeek.Interactions.Editors
 
             // Eyelid Effect Section
             EditorGUILayout.LabelField("Eyelid Effect", EditorStyles.boldLabel);
-            var effectProp     = serializedObject.FindProperty("eyelidEffect");
-            var transitionProp = serializedObject.FindProperty("eyelidTransitionDuration");
-
-            if (effectProp != null)
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.PropertyField(eyelidEffectProp, new GUIContent("Effect", "Optional. Closes and opens the view like a blink during transitions."));
+            if (GUILayout.Button(new GUIContent("Find", "Looks for one under this rig."), GUILayout.Width(40)))
             {
-                EditorGUILayout.BeginHorizontal();
-                EditorGUILayout.PrefixLabel("Effect");
-                effectProp.objectReferenceValue = EditorGUILayout.ObjectField(effectProp.objectReferenceValue, typeof(EyelidEffect), true);
-                if (GUILayout.Button("Find", GUILayout.Width(40)))
-                {
-                    var found = rig.GetComponentInChildren<EyelidEffect>(true);
-                    if (found != null)
-                    {
-                        effectProp.objectReferenceValue = found;
-                        serializedObject.ApplyModifiedProperties();
-                    }
-                    else
-                    {
-                        EditorUtility.DisplayDialog("Not Found", "No EyelidEffect found in children.", "OK");
-                    }
-                }
-                EditorGUILayout.EndHorizontal();
+                var found = rig.GetComponentInChildren<EyelidEffect>(true);
+                if (found) eyelidEffectProp.objectReferenceValue = found;
+                else EditorUtility.DisplayDialog("Eyelid Effect", "There is no Eyelid Effect under this rig.", "OK");
             }
-            if (transitionProp != null)
-                EditorGUILayout.PropertyField(transitionProp, new GUIContent("Transition Duration", "Seconds for a single close or open animation"));
-
-            if (effectProp == null || transitionProp == null)
-                EditorGUILayout.HelpBox("Eyelid fields not found — ensure CameraRig has recompiled.", MessageType.Error);
-            else if (effectProp.objectReferenceValue == null)
-                EditorGUILayout.HelpBox("Assign an EyelidEffect component to enable blink transitions.", MessageType.Info);
+            EditorGUILayout.EndHorizontal();
+            if (eyelidEffectProp.objectReferenceValue)
+                EditorGUILayout.PropertyField(eyelidTransitionDurationProp, new GUIContent("Transition Duration", "Seconds for one close or open."));
 
             EditorGUILayout.Space();
 
@@ -160,11 +135,6 @@ namespace Shababeek.Interactions.Editors
                 EditorGUILayout.PropertyField(customLayerAssignmentsProp, new GUIContent("Custom Layer Assignments", "Additional layer assignments for specific objects. Each assignment allows you to set a target transform and assign it to a specific layer."));
                 EditorGUI.indentLevel--;
             }
-            
-            EditorGUILayout.Space();
-            
-            // Debug Section
-            DrawDebugSection();
             
             serializedObject.ApplyModifiedProperties();
         }
@@ -207,45 +177,9 @@ namespace Shababeek.Interactions.Editors
                 warningMessage += "• XR Camera is not assigned\n";
             }
 
-            if (eyelidEffectProp != null && eyelidEffectProp.objectReferenceValue == null)
-            {
-                hasWarnings = true;
-                warningMessage += "• Eyelid Effect is not assigned (blink transitions disabled)\n";
-            }
+            if (hasWarnings) EditorGUILayout.HelpBox(warningMessage.TrimEnd(), MessageType.Warning);
+        }
 
-            if (hasWarnings)
-            {
-                EditorGUILayout.HelpBox("Setup Issues:\n" + warningMessage, MessageType.Warning);
-            }
-            else
-            {
-                EditorGUILayout.HelpBox("Camera Rig is properly configured!", MessageType.Info);
-            }
-        }
-        
-        private void DrawDebugSection()
-        {
-            EditorGUILayout.LabelField("Debug Information", EditorStyles.boldLabel);
-            
-            if (rig.Config != null)
-            {
-                EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-                EditorGUILayout.LabelField("Config Information:", EditorStyles.boldLabel);
-                EditorGUILayout.LabelField($"Left Hand Prefab: {(rig.LeftHandPrefab != null ? rig.LeftHandPrefab.name : "None")}");
-                EditorGUILayout.LabelField($"Right Hand Prefab: {(rig.RightHandPrefab != null ? rig.RightHandPrefab.name : "None")}");
-                EditorGUILayout.EndVertical();
-            }
-            
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("Current Settings:", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField($"Tracking Method: {trackingMethodProp.enumDisplayNames[trackingMethodProp.enumValueIndex]}");
-            EditorGUILayout.LabelField($"Left Interactor: {leftHandInteractorTypeProp.enumDisplayNames[leftHandInteractorTypeProp.enumValueIndex]}");
-            EditorGUILayout.LabelField($"Right Interactor: {rightHandInteractorTypeProp.enumDisplayNames[rightHandInteractorTypeProp.enumValueIndex]}");
-            EditorGUILayout.LabelField($"Camera Height: {cameraHeightProp.floatValue}m");
-            EditorGUILayout.LabelField($"Align Forward: {alignRigForwardOnTrackingProp.boolValue}");
-            EditorGUILayout.EndVertical();
-        }
-        
         private void OnSceneGUI()
         {
             if (rig == null) return;

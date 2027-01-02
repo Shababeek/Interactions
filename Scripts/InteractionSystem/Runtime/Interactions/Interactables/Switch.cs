@@ -1,4 +1,5 @@
 using System;
+using Shababeek.Diagnostics;
 using Shababeek.ReactiveVars;
 using Shababeek.ReactiveVars.Rx;
 using UnityEngine;
@@ -139,6 +140,7 @@ namespace Shababeek.Interactions
                 ApplyAngle(_currentAngle);
             }
 
+            ActivityMonitor.Report(ActivityKind.Button, this, on ? "switched on" : "switched off");
             onStateChanged?.Invoke(on);
             if (on) onTurnedOn?.Invoke();
             else onTurnedOff?.Invoke();

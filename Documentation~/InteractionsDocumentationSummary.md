@@ -26,7 +26,8 @@ Back to the [documentation index](README.md).
 | Hands | Config | [Config asset](Core/config.md) | Input sections rewritten November 2026 |
 | Hands | CameraRig, PhysicsHandFollower | [Interaction Core](Core/InteractionCoreUserManual.md) | Needs review: still presents the legacy input manager |
 | Hands | Input providers, CameraRigLocomotion | [Input providers and locomotion](Core/InputAndLocomotion.md) | New |
-| Poses | PoseConstrainer | [PoseConstrainer](PoseSystem/PoseConstrainer.md) | Complete; Auto-Fit Fingers button and grab points not yet covered |
+| Poses | PoseConstrainer | [PoseConstrainer](PoseSystem/PoseConstrainer.md) | Rewritten January 2027; needs new images |
+| Poses | Hand Pose Studio window | [Hand Pose Studio](PoseSystem/HandPoseStudio.md) | New, no images |
 | Poses | HandData, HandPoseController | [Animations and poses](PoseSystem/AnimationsUserManual.md) | Older page, needs review |
 | Feedback | FeedbackSystem | [Feedback System](Systems/FeedbackSystem.md) | Complete; haptic section updated for patterns |
 | Feedback | HapticPattern | [Haptics](Systems/Haptics.md) | New |
@@ -35,7 +36,8 @@ Back to the [documentation index](README.md).
 | Sockets | SocketMask, MultiSocket, GridMultiSocket, TransformArrayMultiSocket, ShiftingRackSocket, InventoryGridSocket and helpers, Fastener, FastenerTool | [Advanced Sockets](SocketSystem/AdvancedSockets.md) | New, reference only |
 | Tools | InteractionRecorder, InteractionRecordingPlayer | [Interaction Recording](Systems/InteractionRecording.md) | New |
 | Data flow | Variable writers, event and socket drivers | [Interaction Drivers](ScriptableSystem/Drivers.md) | Complete; Slider, Toggle Switch and Switch writers added |
-| Data flow | Sequence actions | [Interaction Sequences](Systems/SequencingSystem.md) | Complete |
+| Data flow | Sequence actions | [Interaction Sequences](Systems/SequencingSystem.md) | Action tables rewritten from the code January 2027 |
+| Data flow | Scenario files | [Scenario Files](Systems/ScenarioFiles.md) | New |
 
 ---
 

@@ -18,10 +18,8 @@ namespace Shababeek.Interactions.Editors
         /// <returns>Array of layer names</returns>
         public static string[] GetDefinedLayerNames()
         {
-            if (_layerNames == null)
-            {
-                InitializeLayerNames();
-            }
+            // Read every time, because layers can be added while the editor runs.
+            InitializeLayerNames();
             return _layerNames;
         }
         
@@ -32,12 +30,8 @@ namespace Shababeek.Interactions.Editors
         /// <returns>The layer name, or "Layer {index}" if not found</returns>
         public static string GetLayerName(int layerIndex)
         {
-            string[] names = GetDefinedLayerNames();
-            if (layerIndex >= 0 && layerIndex < names.Length)
-            {
-                return names[layerIndex];
-            }
-            return $"Layer {layerIndex}";
+            string name = layerIndex >= 0 && layerIndex < 32 ? LayerMask.LayerToName(layerIndex) : null;
+            return string.IsNullOrEmpty(name) ? $"Layer {layerIndex}" : name;
         }
         
         /// <summary>
@@ -69,7 +63,7 @@ namespace Shababeek.Interactions.Editors
             string[] layerNames = GetDefinedLayerNames();
             
             // Find the display index for the selected layer
-            int displayIndex = 0;
+            int displayIndex = -1;
             for (int i = 0; i < layerNames.Length; i++)
             {
                 if (GetLayerIndex(layerNames[i]) == selectedIndex)
@@ -102,7 +96,7 @@ namespace Shababeek.Interactions.Editors
             string[] layerNames = GetDefinedLayerNames();
             
             // Find the display index for the selected layer
-            int displayIndex = 0;
+            int displayIndex = -1;
             for (int i = 0; i < layerNames.Length; i++)
             {
                 if (GetLayerIndex(layerNames[i]) == selectedIndex)

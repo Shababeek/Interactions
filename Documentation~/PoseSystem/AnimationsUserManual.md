@@ -355,10 +355,9 @@ Mixes between two different states of a finger (open and closed).
 
 ### Custom Pose Creation
 
-1. **Create Animation Clips**: Design open and closed hand animations
-2. **Set Up Avatar Masks**: Create finger-specific avatar masks
-3. **Configure PoseData**: Set up pose data with proper type and clips
-4. **Add to HandData**: Include the pose in your HandData asset
+The quickest way is the [Hand Pose Studio](HandPoseStudio.md), which needs no animation clip.
+
+To use clips you made elsewhere, select the Hand Data, click **Add Pose From Clips**, and assign one clip for a single pose, or an open and a closed clip for one that follows the fingers.
 
 ### Dynamic Pose Control
 

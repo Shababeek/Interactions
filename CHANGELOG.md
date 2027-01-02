@@ -5,6 +5,10 @@ All notable changes to the Shababeek Interaction System are recorded here.
 ## [Unreleased]
 
 ### Changed
+- **Pose Constrainer Inspector rebuilt.** One line per finger with its contact, pictures from the top, front and right, mirroring both ways, and a slider for the player's hand in place of constant movement. The preview hand is never saved.
+- Hand Data, hand and finger limit Inspectors are shorter, and link to the Hand Pose Studio.
+- Interactable Inspectors start with their own settings. Events and live state are folded, and the events line says how many are connected.
+- Edit buttons for limits and rails have text and not only an icon.
 - **Interaction Zone Visualizer rebuilt.** Room Scale and Seated each keep their own values, so switching mode no longer overwrites anything. Zones are drawn as filled floor bands in rig space (they turn with the rig), with optional height volumes, a height gauge and labels. What is shown is now a per-user editor preference, set from the component or from an **Interaction Zones** panel in the Scene view, instead of tick boxes saved on the component. Existing rigs convert on load. See the new Interaction Zones manual.
 - `VRInteractionZoneVisualizer` scripting API: the flat properties and `Set…` methods are replaced by `RoomScale` and `Seated` settings objects; `ApplyVRModePreset()` by `ResetToDefaults(mode)`; `GetPlayerHeight()` by `EyeHeight`; `GetHeightFromPercent()` by `PercentToMetres()`. The script file is renamed to match the class (same GUID).
 - `InteractableBase.Constrainter` is renamed `Constrainer`. The old name still compiles and is marked obsolete.
@@ -24,6 +28,19 @@ All notable changes to the Shababeek Interaction System are recorded here.
 - A subscriber whose object was destroyed without disposing its subscription is removed with a warning.
 
 ### Fixed
+- Levers and toggle switches made by the Interactable Builder or the **Make Into** menus set **Projection Distance** from their own length. A short lever used to need far more hand travel than its handle moves.
+- **Undoing or failing an Interactable Builder build could delete the part it had wrapped.** The part now goes back to where it was.
+- Building an interactable again on a part that is already wrapped updates it. It used to wrap the wrapper.
+- **Timer Action never started with its step.** It only ran with Start On Enable. It now starts with the step, and stops when the step is finished another way.
+- Selecting several levers, toggle switches or joysticks gave them all the angle range of the first.
+- **Add Finger Rigs To All Hands** and the finger rig Inspector work with hands that are not humanoid. They only understood humanoid ones.
+- The Joystick limits were drawn flat on the ground when the joystick was tilted.
+- Previewing a sound in the SFX Feedback Inspector changed the clip and volume of the object's Audio Source.
+- Previewing a VR Button moved its cap to the normal position afterwards, even if it was somewhere else before.
+- Layer names in the Config Inspector were wrong when a layer slot was empty, and new layers were missing until the next script reload.
+- The Config Inspector did not show the hand data variable and the input provider overrides.
+- The manual listed a Dial Action that does not exist, and wrong fields for most sequence actions.
+- Pose Constrainer: copying from the other hand now mirrors the sideways position too. It only mirrored the rotation, so the copied hand landed on the wrong side.
 - Doubled section headings in the Dial, Door, Joystick, Slider, Toggle Switch and Wheel Inspectors.
 - The Joystick **Is Locked** field was missing from its Inspector.
 - Feedback System: the delete button, status dot and type tag of each entry were pushed off the edge of the Inspector at normal widths.
@@ -32,6 +49,19 @@ All notable changes to the Shababeek Interaction System are recorded here.
 - The Core manual described a legacy input manager, debug keys and button states that no longer exist.
 
 ### Added
+- **Hand Pose Studio** (**Shababeek > Hand Pose Studio**): make hand poses by dragging the fingers or setting joint angles, seen from every side, and save them into the Hand Data. Every joint is free, so a hand can open wider than relaxed and spread its fingers. Try a pose on any hand without saving, and shape it around the selected interactable. Works with every hand, mirrored ones too.
+- **Scenario files** (`.scenario`): a sequence or branching sequence as text, with its variables, events, waits and effects. Check, apply and update in place. A source line says whether the file or the scene is right, and changes made by hand are not overwritten without asking.
+- MCP tools `shababeek_pose`, which answers with pictures from several sides, and `shababeek_scenario`.
+- Lever, Toggle Switch and Door share one preview in the Inspector and one draggable needle in the Scene view. Only the Lever had it.
+- A Scene view handle for the detection radius of a Socketable.
+- Your own feedback types appear in the Feedback System add menu, with their fields.
+- **Interactable Builder.** `InteractableBuilder.Build(spec)` creates or updates any interactable, socket or button from a description, with its collider and variable output. One undo step per build, and a failed build leaves the scene as it was.
+- **Make Into** menus for Dial, Slider, Toggle Switch, Door, Two Handed Grabbable, Socket Item and Socket. They use the builder.
+- **Checks in playtest scripts.** `expect` and `until` test variables, controls, events, steps and sounds. `var`, `event`, `step` and `sequence` read or drive the story.
+- `Playtest.Journal()` lists what happened: variable changes, events, steps, grabs, presses and socketing. Editor only.
+- **Scene inventory.** `SceneInventory.List` and the MCP action `list` show every interactable with its settings, ready to change and build again, and what it is connected to. `StoryCatalog.List` does the same for variables, events and sequences.
+- MCP tools `shababeek_play` and `shababeek_build`. They compile only when the MCP for Unity package is installed.
+- **Shababeek > Add Finger Rigs To All Hands**, and a fix button for it in the Setup Validator.
 - **Teleport Locomotion.** Push the stick forward to aim a curved line from the hand, release to jump. Landing is limited by layer and by slope, and the Camera Rig eyelids can blink during the jump.
 - **Body Anchor** and **Shababeek > Create > Body Holster.** Keeps sockets at the hip, chest, shoulder or back. Height scales with the player; facing follows the head only past a turn threshold.
 - **Setup Validator** window (**Shababeek > Setup Validator**). Lists missing layers, colliders, references and collision-matrix problems, with select and fix buttons.

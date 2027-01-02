@@ -46,14 +46,7 @@ namespace Shababeek.Interactions.Editors
             
             EditorGUILayout.Space(3);
             DrawAddButton();
-            
-            // Only show help box when there are feedbacks
-            if (_feedbacksProperty.arraySize > 0)
-            {
-                EditorGUILayout.Space(5);
-                DrawHelpBox();
-            }
-            
+
             EditorGUILayout.EndVertical();
 
             serializedObject.ApplyModifiedProperties();
@@ -263,7 +256,18 @@ namespace Shababeek.Interactions.Editors
                 case UnityEventFeedback:
                     DrawUnityEventFeedbackProperties(feedbackProp);
                     break;
+                default:
+                    DrawOwnFields(feedbackProp);
+                    break;
             }
+        }
+
+        private static void DrawOwnFields(SerializedProperty feedback)
+        {
+            var end = feedback.GetEndProperty();
+            var field = feedback.Copy();
+            for (bool enter = true; field.NextVisible(enter) && !SerializedProperty.EqualContents(field, end); enter = false)
+                if (field.name != "enabled" && field.name != "feedbackName") EditorGUILayout.PropertyField(field, true);
         }
 
         private void DrawMaterialFeedbackProperties(SerializedProperty prop)
@@ -428,14 +432,12 @@ namespace Shababeek.Interactions.Editors
         private void ShowAddMenu()
         {
             var menu = new GenericMenu();
-            menu.AddItem(new GUIContent("Material Feedback"), false, () => AddFeedback(new MaterialFeedback()));
-            menu.AddItem(new GUIContent("Animation Feedback"), false, () => AddFeedback(new AnimationFeedback()));
-            menu.AddItem(new GUIContent("Haptic Feedback"), false, () => AddFeedback(new HapticFeedback()));
-            menu.AddItem(new GUIContent("Audio Feedback"), false, () => AddFeedback(new AudioFeedback()));
-            menu.AddItem(new GUIContent("Object Toggle Feedback"), false, () => AddFeedback(new ObjectToggleFeedback()));
-            menu.AddItem(new GUIContent("Scale Feedback"), false, () => AddFeedback(new ScaleFeedback()));
-            menu.AddItem(new GUIContent("Particle Feedback"), false, () => AddFeedback(new ParticleFeedback()));
-            menu.AddItem(new GUIContent("UnityEvent Feedback"), false, () => AddFeedback(new UnityEventFeedback()));
+            foreach (var type in TypeCache.GetTypesDerivedFrom<FeedbackData>())
+            {
+                if (type.IsAbstract || type.GetConstructor(System.Type.EmptyTypes) == null) continue;
+                menu.AddItem(new GUIContent(ObjectNames.NicifyVariableName(type.Name)), false, () => AddFeedback((FeedbackData)System.Activator.CreateInstance(type)));
+            }
+
             menu.ShowAsContext();
         }
 
@@ -479,14 +481,6 @@ namespace Shababeek.Interactions.Editors
             Repaint();
         }
 
-        private void DrawHelpBox()
-        {
-            EditorGUILayout.HelpBox(
-                "Feedbacks respond to interaction events (hover, select, activate). " +
-                "Configure multiple feedback types for rich multi-sensory experiences.",
-                MessageType.Info);
-        }
-
         private void RefreshFoldoutStates()
         {
             while (_foldoutStates.Count < _feedbacksProperty.arraySize)
@@ -511,7 +505,7 @@ namespace Shababeek.Interactions.Editors
                 ScaleFeedback => "Scale",
                 ParticleFeedback => "Particle",
                 UnityEventFeedback => "UnityEvent",
-                _ => "Unknown"
+                _ => ObjectNames.NicifyVariableName(feedback.GetType().Name)
             };
         }
 

@@ -1,0 +1,30 @@
+{
+    "name": "Shababeek.Interactions.Mcp.Editor",
+    "rootNamespace": "Shababeek.Interactions.Mcp",
+    "references": [
+        "Shababeek.Interactions",
+        "Shababeek.Interactions.Editor",
+        "Shababeek.ReactiveVars",
+        "Shababeek.ReactiveVars.Editor",
+        "MCPForUnity.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "SHABABEEK_MCP"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.coplaydev.unity-mcp",
+            "expression": "",
+            "define": "SHABABEEK_MCP"
+        }
+    ],
+    "noEngineReferences": false
+}

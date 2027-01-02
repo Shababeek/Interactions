@@ -2,7 +2,7 @@
 
 > **Quick Reference**
 > **Create Sequence:** See com.shababeek.reactivevars package documentation
-> **Actions:** GrabHoldAction, SocketAction, SocketableAction, InsertionAction, LeverAction, DrawerAction, WheelAction, JoystickAction, DialAction, GazeAction, TimerAction, ControllerButtonAction, InteractionAction
+> **Actions:** see the table below
 > **Use For:** Tutorials and guided workflows using interaction-specific actions
 
 ---
@@ -21,207 +21,28 @@ For complete documentation on the core Sequencing System (Sequence, Step, Sequen
 
 ---
 
-## Interaction-Specific Action Types
-
-### GrabHoldAction
-
-Detects when an object is grabbed and held.
-
-| Setting | Description |
-|---------|-------------|
-| **Grabable** | The Grabable component to monitor |
-| **Require Hand** | Only count grabs by specific hand (Left/Right/Either) |
-
-**Behavior:**
-- Completes immediately when object is grabbed
-- Optionally waits for release to re-trigger
-
-**Use Case:** "Pick up the wrench and hold it" — step completes when wrench is grabbed.
-
----
-
-### InteractionAction
-
-Completes when a specific interaction event occurs on any InteractableBase.
-
-| Setting | Description |
-|---------|-------------|
-| **Interactable Object** | Object to monitor |
-| **Interaction Type** | Selection, Activation, Hover, Deselection |
-
-| Type | Description |
-|------|-------------|
-| **Selection** | Object is grabbed or selected |
-| **Activation** | Object is used (trigger pressed while holding) |
-| **Hover** | Hand enters interaction range |
-| **Deselection** | Object is released |
-
-**Use Case:** "Select the red button to continue" or "Press the trigger to activate the device".
-
----
-
-### SocketAction
-
-Completes when an object is placed into a socket.
-
-| Setting | Description |
-|---------|-------------|
-| **Socket** | The socket to monitor |
-
-**Behavior:**
-- Completes immediately when any object is inserted
-- Triggers on any insertion (use SocketableAction for specific objects)
-
-**Use Case:** "Insert the key into the lock" — completes when any object is placed in the lock socket.
-
----
-
-### SocketableAction
-
-Completes when a specific socketable object is placed in a socket.
-
-| Setting | Description |
-|---------|-------------|
-| **Socketable** | The specific object to monitor |
-
-**Behavior:**
-- Completes only when this specific object is inserted
-- Fails if a different object is inserted first
-
-**Use Case:** "Insert the battery into the correct slot" — completes only for the specific battery.
-
----
-
-### InsertionAction
-
-Completes when an object is inserted (deprecated in favor of SocketAction/SocketableAction, but still available).
-
-| Setting | Description |
-|---------|-------------|
-| **Interactable** | Object that should be inserted |
-
----
-
-### Constrained Interactable Actions
-
-These actions monitor constrained interactables (levers, wheels, dials, drawers, joysticks) reaching specific positions.
-
-### LeverAction
-
-Waits for a lever to reach a specific angle or normalized position.
-
-| Setting | Description |
-|---------|-------------|
-| **Lever** | The LeverInteractable to monitor |
-| **Target Normalized** | Target position 0-1 (0 = start, 1 = fully extended) |
-| **Tolerance** | Allowed deviation from target (0-1) |
-| **Wait For Release** | Step completes only after reaching target AND releasing |
-
-**Use Case:** "Pull the lever all the way down" — monitor until normalized position reaches 1.0.
-
----
-
-### WheelAction
-
-Waits for a wheel to reach a specific rotation angle.
-
-| Setting | Description |
-|---------|-------------|
-| **Wheel** | The WheelInteractable to monitor |
-| **Target Angle** | Target rotation in degrees |
-| **Tolerance** | Allowed angle deviation |
-| **Direction** | Forward, Backward, or Either |
-
-**Use Case:** "Rotate the valve 90 degrees clockwise" — monitor until target angle is reached.
-
----
-
-### DialAction
-
-Waits for a dial to reach a specific step.
-
-| Setting | Description |
-|---------|-------------|
-| **Dial** | The DialInteractable to monitor |
-| **Target Step** | The step index to reach (0-based) |
-| **Wait For Confirmation** | Complete only after user releases (confirms selection) |
-
-**Use Case:** "Set the dial to position 3" — monitor until step 3 is selected and confirmed.
-
----
-
-### DrawerAction
-
-Waits for a drawer to reach a specific state.
-
-| Setting | Description |
-|---------|-------------|
-| **Drawer** | The DrawerInteractable to monitor |
-| **Target State** | Open, Closed, or Specific Position |
-| **Position** | Target position if "Specific Position" is selected |
-| **Tolerance** | Allowed position deviation |
-
-**Use Case:** "Open the desk drawer" — completes when drawer crosses open threshold.
-
----
-
-### JoystickAction
-
-Waits for a joystick input to reach specific thresholds.
-
-| Setting | Description |
-|---------|-------------|
-| **Joystick** | The JoystickInteractable to monitor |
-| **Target Direction** | Direction to reach (or magnitude threshold) |
-| **Threshold** | Minimum input magnitude |
-
-**Use Case:** "Move the joystick to the left" — detects input in specific direction.
-
----
-
-## Hand Presence Actions
-
-### GazeAction
-
-Completes when player looks at a specific collider or object.
-
-| Setting | Description |
-|---------|-------------|
-| **Target Collider** | Collider to gaze at |
-| **Duration** | Time to look at target (0 = instant) |
-| **Camera** | Camera used for raycast (auto-detect) |
-
-**Use Case:** "Look at the instruction panel" — triggers when player gazes at a specific object.
-
----
-
-## Input & Timing Actions
-
-### TimerAction
-
-Waits for a specified duration.
-
-| Setting | Description |
-|---------|-------------|
-| **Duration** | Time to wait in seconds |
-| **Auto Start** | Begin counting immediately when step starts |
-
-**Use Case:** "Wait 5 seconds before continuing" — pause sequence for UI animations, dialogue, etc.
-
----
-
-### ControllerButtonAction
-
-Completes when a specific controller button is pressed.
-
-| Setting | Description |
-|---------|-------------|
-| **Config** | XR configuration reference |
-| **Hand** | Left, Right, or Either |
-| **Button** | Trigger or Grip |
-| **Press Type** | Down, Up, or Held |
-
-**Use Case:** "Press the trigger to continue" — wait for user to press a button.
+## Actions
+
+An action sits on an object in the scene and finishes its **Step**. The names in the last column are the field names, which [scenario files](ScenarioFiles.md) use. The Inspector shows them with spaces.
+
+| Action | Main field | Waits for | More fields |
+|---|---|---|---|
+| **GrabHoldAction** | `interactable` | an object being grabbed or let go | `condition`: OnGrab, OnRelease, HoldDuration, GrabWithHand<br>`holdDuration`, `requiredHand` |
+| **InteractionAction** | `interactableObject` | any interactable being used | `interactionType`: Selected, Deselected, Used, StartedHover, EndedHover |
+| **LeverAction** | `lever` | a lever reaching a position | `condition`: ReachTarget, HoldAtTarget, PassThrough<br>`targetValue` (0 to 1), `tolerance`, `holdDuration` |
+| **WheelAction** | `wheel` | a wheel reaching a position or turning | `condition`: ReachTarget, HoldAtTarget, CompleteRotations<br>`targetValue`, `tolerance`, `holdDuration`, `targetRotations`, `clockwise` |
+| **DrawerAction** | `drawer` | a drawer opening, closing or reaching a position | `condition`: Opened, Closed, ReachTarget, HoldAtTarget<br>`targetValue` (0 to 1), `tolerance`, `holdDuration` |
+| **JoystickAction** | `joystick` | a stick being pushed | `condition`: ReachTarget, HoldAtTarget, EnterDirection, MaxDeflection<br>`targetPosition` (x,y), `direction`, `directionThreshold`, `tolerance`, `holdDuration` |
+| **SocketAction** | `socket` | something happening at a socket | `socketEventType`: Connected, Disconnected, HoverStart, HoverEnd<br>`requiredSocketable`, `completeIfAlreadySocketed` |
+| **SocketableAction** | `socketable` | one item being socketed | `eventType`: Socketed, SocketedToSpecific, Unsocketed, Returned<br>`targetSocket`, `completeIfAlreadyInState` |
+| **InsertionAction** | `interactable` | an object entering this trigger. Prefer a socket |  |
+| **GazeAction** | `targetCollider` | the player looking at a collider | `gazeOrigin` (the main camera when empty), `maxDistance`, `requiredGazeDuration` |
+| **ControllerButtonAction** | `config` | a controller button | `hand`, `button` |
+| **TimerAction** | `time` | a number of seconds | `startOnEnable` also counts before the step starts |
+
+**ConditionAction** and **GameEventAction** wait for a variable or an event and work with any control that has an output. They come with the Reactive Vars package, together with the proximity, trigger, animation and sequence control actions.
+
+There is no action for a dial, slider, toggle switch or button. Give the control an output variable or event, and use one of those two.
 
 ---
 
@@ -252,10 +73,12 @@ Step 6: "Complete!" (TimerAction - 2 seconds)
 
 ### Example: Dial Combination Lock
 
+Each dial writes its step to an Int variable.
+
 ```
-Step 1: "Set dial 1 to 5" (DialAction - Target step 5, wait for confirmation)
-Step 2: "Set dial 2 to 3" (DialAction - Target step 3, wait for confirmation)
-Step 3: "Set dial 3 to 7" (DialAction - Target step 7, wait for confirmation)
+Step 1: "Set dial 1 to 5" (ConditionAction - Dial1 = 5)
+Step 2: "Set dial 2 to 3" (ConditionAction - Dial2 = 3)
+Step 3: "Set dial 3 to 7" (ConditionAction - Dial3 = 7)
 Step 4: "Success!" (TimerAction - 2 seconds, play unlock sound)
 ```
 
@@ -272,8 +95,6 @@ Step 4: "Success!" (TimerAction - 2 seconds, play unlock sound)
 💡 **Fallback Timers** — Add a long TimerAction as a fallback to advance if user gets stuck (good UX).
 
 💡 **Clear Instructions** — Step audio should match action requirements ("Pull the lever down" not just "Interact").
-
-💡 **Wait For Confirmation** — For dial/joystick steps, use confirmation waits so users feel control.
 
 💡 **Socket Validation** — Use SocketableAction for specific objects in puzzles; use SocketAction for optional insertions.
 
@@ -305,9 +126,9 @@ Step 4: "Success!" (TimerAction - 2 seconds, play unlock sound)
 ### Lock Tutorial
 
 1. TimerAction - "Welcome to the lock tutorial"
-2. DialAction - "Set dial 1 to position 5"
-3. DialAction - "Set dial 2 to position 3"
-4. DialAction - "Set dial 3 to position 7"
+2. ConditionAction - "Set dial 1 to position 5"
+3. ConditionAction - "Set dial 2 to position 3"
+4. ConditionAction - "Set dial 3 to position 7"
 5. SocketAction - "Insert the key"
 6. TimerAction - "Lock opened! Well done!"
 
@@ -324,7 +145,7 @@ These actions integrate seamlessly with all Interaction System components:
 | **VRButton** | InteractionAction (Activation) |
 | **Lever** | LeverAction, InteractionAction (Selection) |
 | **Wheel** | WheelAction, InteractionAction (Selection) |
-| **Dial** | DialAction, InteractionAction (Selection) |
+| **Dial**, **Slider**, **Toggle Switch** | ConditionAction on the output variable |
 | **Drawer** | DrawerAction, InteractionAction (Selection) |
 | **Joystick** | JoystickAction, InteractionAction (Selection) |
 | **Socket** | SocketAction, SocketableAction |
@@ -339,7 +160,6 @@ These actions integrate seamlessly with all Interaction System components:
 | Action won't complete | Target condition impossible | Verify target value is achievable |
 | GazeAction not working | Camera not found or no collider | Assign camera and verify collider exists |
 | SocketAction fires immediately | Object already in socket | Clear socket before starting step |
-| DialAction misses target | Tolerance too strict | Increase tolerance value |
 | ControllerButtonAction unresponsive | Wrong button name or hand | Check Config input bindings |
 | Multiple actions compete | No action fires correctly | Simplify to one action per step |
 

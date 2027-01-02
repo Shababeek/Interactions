@@ -1,26 +1,34 @@
 using Shababeek.Interactions.Core;
-using UnityEngine;
 using UnityEditor;
+using UnityEngine;
 
 namespace Shababeek.Interactions.Editors
 {
+    /// <summary>Draws one finger's limits on a single line: name, mode and value.</summary>
     [CustomPropertyDrawer(typeof(FingerConstraints))]
     public class FingerConstraintDrawer : PropertyDrawer
     {
-        private static readonly string[] ModeNames = { "Free", "Range", "Fixed" };
+        private const float ModeWidth = 62f;
+        private const float NumberWidth = 38f;
+        private const float Space = 4f;
 
-        /// <summary>
-        /// Resolves the effective mode, migrating legacy locked/min/max data the same way
-        /// FingerConstraints.Mode does at runtime.
-        /// </summary>
+        private static readonly GUIContent[] Modes =
+        {
+            new("Free", "The finger follows the player's own finger."),
+            new("Range", "The player's finger moves it between the two values."),
+            new("Fixed", "The finger stays at one value.")
+        };
+
+        /// <summary>The mode in effect. Data saved before modes existed is read the way FingerConstraints.Mode reads it.</summary>
         internal static FingerConstraintMode ResolveMode(SerializedProperty property)
         {
-            var mode = (FingerConstraintMode)property.FindPropertyRelative("mode").intValue;
-            if (mode != FingerConstraintMode.Unset) return mode;
-            if (property.FindPropertyRelative("locked").boolValue) return FingerConstraintMode.Fixed;
-            float min = property.FindPropertyRelative("min").floatValue;
-            float max = property.FindPropertyRelative("max").floatValue;
-            return min <= 0f && max >= 1f ? FingerConstraintMode.Free : FingerConstraintMode.Range;
+            return new FingerConstraints
+            {
+                mode = (FingerConstraintMode)property.FindPropertyRelative("mode").intValue,
+                locked = property.FindPropertyRelative("locked").boolValue,
+                min = property.FindPropertyRelative("min").floatValue,
+                max = property.FindPropertyRelative("max").floatValue
+            }.Mode;
         }
 
         /// <summary>Writes the mode and keeps the legacy locked flag in sync.</summary>
@@ -30,72 +38,62 @@ namespace Shababeek.Interactions.Editors
             property.FindPropertyRelative("locked").boolValue = mode == FingerConstraintMode.Fixed;
         }
 
+        public override float GetPropertyHeight(SerializedProperty property, GUIContent label) => EditorGUIUtility.singleLineHeight;
+
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
-            var pos = position;
-            pos.height = EditorGUIUtility.singleLineHeight;
-            EditorGUI.LabelField(pos, label);
-            EditorGUI.indentLevel++;
+            label = EditorGUI.BeginProperty(position, label, property);
+            var area = EditorGUI.PrefixLabel(position, label);
+            int indent = EditorGUI.indentLevel;
+            EditorGUI.indentLevel = 0;
 
-            pos.y += EditorGUIUtility.singleLineHeight;
             var mode = ResolveMode(property);
-            int modeIndex = Mathf.Clamp((int)mode - 1, 0, 2);
-            int newModeIndex = EditorGUI.Popup(pos, "Mode", modeIndex, ModeNames);
-            if (newModeIndex != modeIndex || property.FindPropertyRelative("mode").intValue == (int)FingerConstraintMode.Unset)
+            EditorGUI.BeginChangeCheck();
+            int chosen = EditorGUI.Popup(new Rect(area.x, area.y, ModeWidth, area.height), Mathf.Clamp((int)mode - 1, 0, 2), Modes);
+            if (EditorGUI.EndChangeCheck())
             {
-                mode = (FingerConstraintMode)(newModeIndex + 1);
+                mode = (FingerConstraintMode)(chosen + 1);
                 WriteMode(property, mode);
             }
 
-            pos.y += EditorGUIUtility.singleLineHeight;
-            pos.x = position.x;
-            pos.width = position.width;
-            switch (mode)
-            {
-                case FingerConstraintMode.Range:
-                    DrawMinMaxSlider(pos, property);
-                    break;
-                case FingerConstraintMode.Fixed:
-                    DrawFixedValueSlider(pos, property);
-                    break;
-                default:
-                    EditorGUI.LabelField(pos, " ", "Full 0–1 input passes through.", EditorStyles.miniLabel);
-                    break;
-            }
+            area.xMin += ModeWidth + Space;
+            if (mode == FingerConstraintMode.Range) DrawRange(area, property);
+            else if (mode == FingerConstraintMode.Fixed) DrawFixed(area, property);
 
-            EditorGUI.indentLevel--;
+            EditorGUI.indentLevel = indent;
+            EditorGUI.EndProperty();
         }
 
-        private static void DrawMinMaxSlider(Rect position, SerializedProperty property)
+        private static void DrawRange(Rect area, SerializedProperty property)
         {
-            var labelPosition = position;
-            labelPosition.x += position.width / 4 * 3 + 10;
-            labelPosition.width /= 4;
-            labelPosition.width -= 5;
+            var minProperty = property.FindPropertyRelative("min");
+            var maxProperty = property.FindPropertyRelative("max");
+            float min = minProperty.floatValue;
+            float max = maxProperty.floatValue;
 
-            var sliderPosition = position;
-            sliderPosition.width *= 3f / 4;
-            sliderPosition.width -= 5;
-            float minValue = property.FindPropertyRelative("min").floatValue;
-            float maxValue = property.FindPropertyRelative("max").floatValue;
-            EditorGUI.MinMaxSlider(sliderPosition, "limits", ref minValue, ref maxValue, 0f, 1f);
-            EditorGUI.LabelField(labelPosition, minValue.ToString("0.00") + " : " + maxValue.ToString("0.00"));
+            EditorGUI.BeginChangeCheck();
+            min = EditorGUI.FloatField(new Rect(area.x, area.y, NumberWidth, area.height), Rounded(min));
+            max = EditorGUI.FloatField(new Rect(area.xMax - NumberWidth, area.y, NumberWidth, area.height), Rounded(max));
+            bool typed = EditorGUI.EndChangeCheck();
 
-            property.FindPropertyRelative("min").floatValue = minValue;
-            property.FindPropertyRelative("max").floatValue = maxValue;
+            EditorGUI.BeginChangeCheck();
+            var slider = new Rect(area.x + NumberWidth + Space, area.y, area.width - 2f * (NumberWidth + Space), area.height);
+            if (slider.width > 20f) EditorGUI.MinMaxSlider(slider, ref min, ref max, 0f, 1f);
+            if (!EditorGUI.EndChangeCheck() && !typed) return;
+
+            minProperty.floatValue = Mathf.Clamp01(Mathf.Min(min, max));
+            maxProperty.floatValue = Mathf.Clamp01(Mathf.Max(min, max));
         }
 
-        private static void DrawFixedValueSlider(Rect position, SerializedProperty property)
+        // Fixed keeps its value in min and leaves max alone, so switching back to Range restores the range.
+        private static void DrawFixed(Rect area, SerializedProperty property)
         {
-            // Fixed mode stores its held value in min; max is left untouched so switching
-            // back to Range restores the authored range.
-            position.width *= .8f;
-            EditorGUI.PropertyField(position, property.FindPropertyRelative("min"), new GUIContent("Value"));
+            var value = property.FindPropertyRelative("min");
+            EditorGUI.BeginChangeCheck();
+            float changed = EditorGUI.Slider(area, value.floatValue, 0f, 1f);
+            if (EditorGUI.EndChangeCheck()) value.floatValue = changed;
         }
 
-        public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
-        {
-            return EditorGUIUtility.singleLineHeight * 3;
-        }
+        private static float Rounded(float value) => Mathf.Round(value * 100f) / 100f;
     }
 }

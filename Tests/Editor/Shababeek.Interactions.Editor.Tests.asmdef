@@ -5,6 +5,8 @@
         "Shababeek.Interactions",
         "Shababeek.Interactions.Editor",
         "Shababeek.ReactiveVars",
+        "Shababeek.ReactiveVars.Editor",
+        "Shababeek.Sequencing.Interactions",
         "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

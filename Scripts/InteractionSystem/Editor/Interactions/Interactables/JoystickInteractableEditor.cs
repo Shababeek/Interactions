@@ -1,12 +1,9 @@
 using UnityEditor;
 using UnityEngine;
-using Shababeek.Interactions;
 
 namespace Shababeek.Interactions.Editors
 {
-    /// <summary>
-    /// Custom editor for JoystickInteractable with MinMaxSlider controls and enhanced visualization.
-    /// </summary>
+    /// <summary>Inspector of a joystick. Its limits and projection plane can be dragged in the Scene view.</summary>
     [CustomEditor(typeof(JoystickInteractable))]
     [CanEditMultipleObjects]
     public class JoystickInteractableEditor : ConstrainedInteractableEditor
@@ -40,173 +37,51 @@ namespace Shababeek.Interactions.Editors
             _normalizedRotationProp = serializedObject.FindProperty("normalizedRotation");
         }
 
-        protected override void DrawCustomHeader()
-        {
-            EditorGUILayout.HelpBox(
-                "Joystick-style interactable with constrained pitch/yaw rotation. Uses plane projection for natural, intuitive control.",
-                MessageType.Info
-            );
-        }
+        protected override string Summary => "A stick that tilts in two directions.";
 
         protected override void DrawCustomProperties()
         {
-            EditorGUILayout.LabelField("Joystick Settings", EditorStyles.boldLabel);
-            
             base.DrawCustomProperties();
-            
-            if (_projectionPlaneHeightProp != null)
-            {
-                EditorGUILayout.PropertyField(_projectionPlaneHeightProp, 
-                    new GUIContent("Projection Plane Height", "Height of the projection plane above the joystick base"));
-            }
-            
-            if (_projectionMethodProp != null)
-            {
-                EditorGUILayout.PropertyField(_projectionMethodProp, 
-                    new GUIContent("Projection Method", "How hand position is projected onto the control plane"));
-                
-                // Show helpful description based on selection
-                var method = (JoystickProjectionMethod)_projectionMethodProp.enumValueIndex;
-                string helpText = method == JoystickProjectionMethod.DirectionProjection
-                    ? "Direction Projection: Only horizontal hand movement affects angle (arcade stick feel)"
-                    : "Plane Intersection: Hand height also affects angle (realistic joystick feel)";
-                EditorGUILayout.HelpBox(helpText, MessageType.Info);
-            }
-            
-            EditorGUILayout.Space();
-            
-            EditorGUILayout.LabelField("Rotation Limits", EditorStyles.boldLabel);
-            
-            DrawRotationRangeSlider("X Rotation (Pitch)", _xRotationRangeProp);
-            DrawRotationRangeSlider("Z Rotation (Yaw)", _zRotationRangeProp);
-
-            if (_isLockedProp != null) EditorGUILayout.PropertyField(_isLockedProp);
+            LimitHandles.RangeField(_xRotationRangeProp, "Forward And Back", "Lowest and highest tilt around the local X axis, in degrees.", MaxAngleLimit);
+            LimitHandles.RangeField(_zRotationRangeProp, "Left And Right", "Lowest and highest tilt around the local Z axis, in degrees.", MaxAngleLimit);
+            EditorGUILayout.PropertyField(_projectionMethodProp, new GUIContent("Projection Method",
+                "Direction Projection: only sideways hand movement tilts it, like an arcade stick.\nPlane Intersection: the height of the hand counts too, like a real joystick."));
+            EditorGUILayout.PropertyField(_projectionPlaneHeightProp, new GUIContent("Projection Height", "Height of the plane the hand is measured on. Larger values need more hand movement."));
+            EditorGUILayout.PropertyField(_isLockedProp);
         }
 
-        protected override void DrawImportantSettings()
-        {
-            DrawEditButton();
-        }
+        protected override void DrawImportantSettings() => _editJoystickRange = LimitHandles.EditButton(_editJoystickRange, "Limits");
 
         protected override void DrawCustomEvents()
         {
-            EditorGUILayout.LabelField("Joystick Events", EditorStyles.boldLabel);
-            
-            if (_onRotationChangedProp != null)
-            {
-                EditorGUILayout.PropertyField(_onRotationChangedProp, 
-                    new GUIContent("On Rotation Changed", "Event fired when joystick rotation changes"));
-            }
-            
-            EditorGUILayout.Space();
+            EditorGUILayout.PropertyField(_onRotationChangedProp, new GUIContent("On Rotation Changed", "Raised while it moves, with its tilt."));
         }
 
         protected override void DrawCustomDebugInfo()
         {
-            EditorGUILayout.LabelField("Joystick Debug", EditorStyles.boldLabel);
-            
-            if (_currentRotationProp != null)
+            using (new EditorGUI.DisabledScope(true))
             {
-                EditorGUI.BeginDisabledGroup(true);
-                EditorGUILayout.PropertyField(_currentRotationProp, 
-                    new GUIContent("Current Rotation", "Current rotation angles (X=pitch, Z=yaw) in degrees"));
-                EditorGUI.EndDisabledGroup();
+                EditorGUILayout.PropertyField(_currentRotationProp, new GUIContent("Angles"));
+                EditorGUILayout.PropertyField(_normalizedRotationProp, new GUIContent("Position (-1 to 1)"));
             }
-            
-            if (_normalizedRotationProp != null)
-            {
-                EditorGUI.BeginDisabledGroup(true);
-                EditorGUILayout.PropertyField(_normalizedRotationProp, 
-                    new GUIContent("Normalized Rotation", "Normalized rotation values (0-1)"));
-                EditorGUI.EndDisabledGroup();
-            }
-        }
-
-        private void DrawRotationRangeSlider(string label, SerializedProperty rangeProp)
-        {
-            if (rangeProp == null) return;
-
-            Vector2 range = rangeProp.vector2Value;
-            float minValue = range.x;
-            float maxValue = range.y;
-
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.LabelField(label, EditorStyles.miniBoldLabel);
-            
-            EditorGUILayout.BeginHorizontal();
-            
-            // Min value field
-            EditorGUILayout.LabelField("Min:", GUILayout.Width(35));
-            minValue = EditorGUILayout.FloatField(minValue, GUILayout.Width(50));
-            
-            // MinMaxSlider
-            EditorGUILayout.MinMaxSlider(ref minValue, ref maxValue, -MaxAngleLimit, MaxAngleLimit);
-            
-            // Max value field
-            EditorGUILayout.LabelField("Max:", GUILayout.Width(35));
-            maxValue = EditorGUILayout.FloatField(maxValue, GUILayout.Width(50));
-            
-            EditorGUILayout.EndHorizontal();
-            
-            // Display range
-            EditorGUILayout.LabelField($"Range: {minValue:F1}° to {maxValue:F1}°", EditorStyles.miniLabel);
-            
-            EditorGUILayout.EndVertical();
-            
-            // Apply clamping
-            minValue = Mathf.Clamp(minValue, -MaxAngleLimit, maxValue - 1f);
-            maxValue = Mathf.Clamp(maxValue, minValue + 1f, MaxAngleLimit);
-            
-            rangeProp.vector2Value = new Vector2(minValue, maxValue);
-            
-            EditorGUILayout.Space(2);
-        }
-
-        private void DrawEditButton()
-        {
-            EditorGUILayout.Space();
-            
-            var icon = EditorGUIUtility.IconContent(_editJoystickRange ? "d_EditCollider" : "EditCollider");
-            var iconButtonStyle = new GUIStyle(GUI.skin.button)
-            {
-                fixedWidth = 32,
-                fixedHeight = 24,
-                padding = new RectOffset(2, 2, 2, 2)
-            };
-            
-            Color prevColor = GUI.color;
-            if (_editJoystickRange)
-                GUI.color = Color.green;
-            
-            if (GUILayout.Button(icon, iconButtonStyle))
-                _editJoystickRange = !_editJoystickRange;
-            
-            GUI.color = prevColor;
-            EditorGUILayout.Space();
         }
 
         private void OnSceneGUI()
         {
             if (_joystickComponent == null || _joystickComponent.InteractableObject == null) return;
             
-            var position = _joystickComponent.InteractableObject.position;
+            serializedObject.Update();
+            var part = _joystickComponent.InteractableObject;
+            var position = part.position;
             var radius = HandleUtility.GetHandleSize(position) * 0.8f;
-            
-            // Draw joystick base visualization
-            Handles.color = new Color(0.3f, 0.7f, 1f, 0.2f);
-            Handles.DrawSolidDisc(position, Vector3.up, radius);
-            Handles.color = Color.cyan;
-            Handles.DrawWireDisc(position, Vector3.up, radius);
-            
+            // In play mode the stick tilts, and only its parent still shows where the limits are.
+            var frame = Application.isPlaying && part.parent ? part.parent : part;
+
             // Draw projection plane
             DrawProjectionPlaneHandle(position, radius);
             
-            // Draw rotation limits
-            if (_editJoystickRange)
-            {
-                DrawInteractiveRotationLimits(position, radius);
-            }
-            
+            LimitHandles.RangeArc(position, frame.right, frame.up, radius, _xRotationRangeProp, MaxAngleLimit, _editJoystickRange, Color.red);
+            LimitHandles.RangeArc(position, frame.forward, frame.up, radius, _zRotationRangeProp, MaxAngleLimit, _editJoystickRange, new Color(0.4f, 0.6f, 1f));
             Handles.color = Color.white;
         }
 
@@ -239,79 +114,6 @@ namespace Shababeek.Interactions.Editors
                 serializedObject.ApplyModifiedProperties();
                 EditorUtility.SetDirty(_joystickComponent);
             }
-        }
-
-        private void DrawInteractiveRotationLimits(Vector3 position, float radius)
-        {
-            // Draw X rotation limits (pitch) - Red
-            DrawAxisLimits(position, radius, _joystickComponent.transform.right, _joystickComponent.transform.forward,
-                _xRotationRangeProp, Color.red, "X (Pitch)");
-            
-            // Draw Z rotation limits (yaw) - Blue  
-            DrawAxisLimits(position, radius, _joystickComponent.transform.forward, _joystickComponent.transform.up,
-                _zRotationRangeProp, Color.blue, "Z (Yaw)");
-        }
-
-        private void DrawAxisLimits(Vector3 position, float radius, Vector3 axis, Vector3 reference, 
-            SerializedProperty rangeProp, Color color, string axisName)
-        {
-            Vector2 range = rangeProp.vector2Value;
-            float minAngle = range.x;
-            float maxAngle = range.y;
-            
-            var minRotation = Quaternion.AngleAxis(minAngle, axis);
-            var maxRotation = Quaternion.AngleAxis(maxAngle, axis);
-            var minDir = minRotation * reference;
-            var maxDir = maxRotation * reference;
-            var minPos = position + minDir * radius;
-            var maxPos = position + maxDir * radius;
-            
-            // Draw arc
-            Handles.color = new Color(color.r, color.g, color.b, 0.2f);
-            Handles.DrawSolidArc(position, axis, minDir, maxAngle - minAngle, radius);
-            Handles.color = color;
-            Handles.DrawWireArc(position, axis, minDir, maxAngle - minAngle, radius);
-            
-            // Draw labels
-            Handles.Label(minPos + minDir * 0.1f, $"Min {axisName} ({minAngle:F1}°)");
-            Handles.Label(maxPos + maxDir * 0.1f, $"Max {axisName} ({maxAngle:F1}°)");
-            
-            Undo.RecordObject(_joystickComponent, $"Edit {axisName} Rotation Limits");
-            
-            // Min handle
-            Handles.color = color;
-            EditorGUI.BeginChangeCheck();
-            var newMinPos = Handles.FreeMoveHandle(minPos, HandleUtility.GetHandleSize(minPos) * 0.08f, 
-                Vector3.zero, Handles.DotHandleCap);
-            
-            if (EditorGUI.EndChangeCheck())
-            {
-                var from = reference;
-                var to = (newMinPos - position).normalized;
-                var newMinAngle = Vector3.SignedAngle(from, to, axis);
-                range.x = Mathf.Clamp(newMinAngle, -MaxAngleLimit, range.y - 1f);
-                rangeProp.vector2Value = range;
-                serializedObject.ApplyModifiedProperties();
-                EditorUtility.SetDirty(_joystickComponent);
-            }
-            
-            // Max handle
-            EditorGUI.BeginChangeCheck();
-            var newMaxPos = Handles.FreeMoveHandle(maxPos, HandleUtility.GetHandleSize(maxPos) * 0.08f, 
-                Vector3.zero, Handles.DotHandleCap);
-            
-            if (EditorGUI.EndChangeCheck())
-            {
-                var from = reference;
-                var to = (newMaxPos - position).normalized;
-                var newMaxAngle = Vector3.SignedAngle(from, to, axis);
-                range.y = Mathf.Clamp(newMaxAngle, range.x + 1f, MaxAngleLimit);
-                rangeProp.vector2Value = range;
-                serializedObject.ApplyModifiedProperties();
-                EditorUtility.SetDirty(_joystickComponent);
-            }
-            
-            Handles.color = Color.white;
         }
     }
 }

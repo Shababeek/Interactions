@@ -11,9 +11,9 @@ namespace Shababeek.Interactions.Automation
     /// <summary>
     /// Entry point for scripted playtesting in editor play mode. Queue a script with
     /// <see cref="Run"/>, poll <see cref="Status"/>, and look around with <see cref="Describe"/>
-    /// and <see cref="Screenshot"/>. Every method returns JSON or a plain path.
+    /// and <see cref="Screenshot"/>. <see cref="Journal"/> tells what happened. Every method returns JSON or a plain path.
     /// </summary>
-    public static class Playtest
+    public static partial class Playtest
     {
         private sealed class Step
         {
@@ -29,6 +29,8 @@ namespace Shababeek.Interactions.Automation
             public int Id;
             public string State = "queued";
             public bool ContinueOnFail;
+            public int SinceId;
+            public float SinceTime;
             public readonly List<Step> Steps = new();
         }
 
@@ -67,7 +69,8 @@ namespace Shababeek.Interactions.Automation
             "  screenshot [name]\n" +
             "  speed <m/s>    reach <metres, 0 = off>\n" +
             "  snap <hand> <target>               teleport the hand (forced)\n" +
-            "  force grab <hand> <interactable> | force press <button> | force set <control> <v> [v2] [step] | force socket <item> <socket>";
+            "  force grab <hand> <interactable> | force press <button> | force set <control> <v> [v2] [step] | force socket <item> <socket>\n" +
+            StoryHelp;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -192,6 +195,8 @@ namespace Shababeek.Interactions.Automation
                 return false;
             }
 
+            BeginMonitors();
+
             if (_driver != null && _driver.IsDriving) return true;
 
             if (_driver == null)
@@ -241,6 +246,8 @@ namespace Shababeek.Interactions.Automation
         private static async Awaitable Execute(ScriptRun run)
         {
             run.State = "running";
+            run.SinceId = Diagnostics.ActivityMonitor.LastId;
+            run.SinceTime = Time.unscaledTime;
             bool failed = false;
 
             foreach (var step in run.Steps)
@@ -264,7 +271,7 @@ namespace Shababeek.Interactions.Automation
                 try
                 {
                     if (!EnsureDriver(out var error)) result = PlaytestResult.Fail(error);
-                    else result = await ExecuteCommand(Tokenize(step.Command));
+                    else result = await ExecuteCommand(Tokenize(step.Command), run);
                 }
                 catch (OperationCanceledException)
                 {
@@ -290,7 +297,7 @@ namespace Shababeek.Interactions.Automation
             if (run.State == "running") run.State = failed ? "failed" : "passed";
         }
 
-        private static async Awaitable<PlaytestResult> ExecuteCommand(List<string> args)
+        private static async Awaitable<PlaytestResult> ExecuteCommand(List<string> args, ScriptRun run)
         {
             if (args.Count == 0) return PlaytestResult.Fail("empty command");
             var driver = _driver;
@@ -422,7 +429,7 @@ namespace Shababeek.Interactions.Automation
                 case "force":
                     return await ExecuteForced(args, head);
                 default:
-                    return PlaytestResult.Fail($"unknown command '{args[0]}'. See Playtest.Help");
+                    return await ExecuteStory(args, run);
             }
         }
 
@@ -543,7 +550,7 @@ namespace Shababeek.Interactions.Automation
             return true;
         }
 
-        private static MonoBehaviour FindButton(string token, Vector3 near, bool includeSwitches, out string error)
+        internal static MonoBehaviour FindButton(string token, Vector3 near, bool includeSwitches, out string error)
         {
             MonoBehaviour button = PlaytestTargets.Find<VRButton>(token, near, out error);
             if (button == null) button = PlaytestTargets.Find<VRToggleButton>(token, near, out _);
